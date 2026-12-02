@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Програми-архіватори. Методи стиснення даних</title>
+<style>
+  :root {
+    --forest: #1E5E3A; --leaf: #2E8B57; --paper: #F2F8F4; --bench: #E2EFE6; --ink: #17261D;
+    --sun: #F2B705; --red: #C0392B; --muted: #4F6357; --line: #C9DDD0;
+    --blue: #1F66C1; --blue-soft: #E2EDFB; --leaf-soft: #E3F3EA; --red-soft: #FBE6E4; --sun-soft: #FFF4CC; --orange: #C8641E;
+    --display: "Bahnschrift", "DIN Alternate", "Segoe UI Semibold", "Arial Narrow", sans-serif;
+    --text: "Segoe UI", "Noto Sans", Roboto, Arial, sans-serif;
+    --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); font-size: 20px; line-height: 1.5; }
+  :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  /* ---------- шапка-плівка ---------- */
+  header { background: var(--forest); color: #fff; }
+  .title { max-width: 1060px; margin: 0 auto; padding: 22px 20px 6px; display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+  .title h1 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 2.1rem; line-height: 1.1; letter-spacing: -.01em; }
+  .title span { font-family: var(--display); color: #A8D5B8; font-size: 1.05rem; }
+  .strip { position: relative; padding: 22px 0; overflow-x: auto; scrollbar-width: thin; }
+  .strip::before, .strip::after { content: ""; position: absolute; left: 0; right: 0; height: 10px;
+    background: radial-gradient(circle at 9px 5px, var(--paper) 3.2px, transparent 3.6px) 0 0 / 22px 10px repeat-x; min-width: 1300px; }
+  .strip::before { top: 6px; } .strip::after { bottom: 6px; }
+  nav { display: flex; gap: 10px; max-width: 1060px; margin: 0 auto; padding: 0 20px; min-width: max-content; }
+  nav button { font: inherit; cursor: pointer; border: 0; padding: 8px 8px 10px; flex: 1 1 0; min-width: 122px; text-align: left;
+    background: #163F28; color: #CFE6D7; border-radius: 4px; display: flex; flex-direction: column; gap: 8px; }
+  nav .thumb { position: relative; height: 70px; border-radius: 2px; overflow: hidden; background: #0F2E1C; display: grid; place-items: center; font-size: 2.2rem; }
+  nav .thumb.tx { font: 700 1.25rem var(--mono); color: #A8D5B8; }
+  nav .cap { display: flex; gap: 8px; align-items: baseline; font-size: .84rem; line-height: 1.25; }
+  nav .cap b { font-family: var(--display); color: var(--sun); font-weight: 600; }
+  nav button.on { background: var(--paper); color: var(--ink); }
+  nav button.on .cap b { color: var(--leaf); }
+  nav button:not(.on) .thumb { opacity: .8; }
+  nav button:not(.on):hover { background: #1F5536; }
+
+  /* ---------- загальне ---------- */
+  main { max-width: 1060px; margin: 0 auto; padding: 30px 20px 60px; }
+  section { display: none; } section.on { display: block; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 1.8rem; line-height: 1.15; color: var(--forest); margin: 0 0 12px; }
+  h3 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; color: var(--forest); margin: 0 0 8px; }
+  p { margin: 0 0 10px; max-width: 72ch; }
+  .lead { font-size: 1.08rem; }
+  dfn { font-style: normal; font-weight: 700; color: var(--forest); }
+  .def { margin: 14px 0; padding: 12px 18px; background: #fff; border-radius: 6px; max-width: 76ch; box-shadow: inset 4px 0 0 var(--leaf); }
+  .btn { font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 6px 14px;
+    border: 2px solid var(--leaf); background: #fff; color: var(--forest); }
+  .btn:hover { background: #E6F3EA; }
+  .btn.on, .btn.main { background: var(--leaf); color: #fff; }
+  .btn.main:hover { background: var(--forest); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .theory { margin-bottom: 26px; }
+  .bench { background: var(--bench); border-radius: 14px; padding: 18px 22px 20px; margin-bottom: 22px; }
+  .hint { margin: 0 0 12px; color: var(--muted); font-size: .92rem; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+  .ext { font: 700 .95em var(--mono); color: var(--blue); }
+  .qa { margin: 8px 0 0; }
+  .qa .ans { margin-top: 8px; padding: 8px 14px; background: #fff; border-radius: 8px; box-shadow: inset 4px 0 0 var(--sun); max-width: 76ch; }
+
+  /* цілі */
+  .goals { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--forest); max-width: 860px; }
+  .goals li { border-bottom: 1px solid var(--line); }
+  .goals button { font: inherit; width: 100%; display: grid; grid-template-columns: 70px 1fr auto; gap: 16px; align-items: center;
+    padding: 14px 6px; background: none; border: 0; text-align: left; cursor: pointer; color: var(--ink); }
+  .goals button:hover { background: #E6F3EA; }
+  .goals .ico { font-size: 2.2rem; text-align: center; }
+  .goals .gtxt { font-size: 1.1rem; }
+  .goals .go { font-family: var(--display); color: var(--leaf); font-weight: 600; white-space: nowrap; }
+
+  /* факти в колонках */
+  .facts { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 14px 0; max-width: 980px; margin-top: 10px; }
+  .facts > div { padding: 2px 20px; border-left: 3px solid var(--leaf); }
+  .facts > div > b { display: block; font-family: var(--display); font-weight: 600; color: var(--forest); font-size: 1.05rem; margin-bottom: 2px; }
+  .facts span { font-size: .93rem; }
+
+  /* список з лініями */
+  .lines { list-style: none; margin: 8px 0 0; padding: 0; border-top: 2px solid var(--forest); max-width: 900px;
+    display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  .lines li { border-bottom: 1px solid var(--line); padding: 8px 4px; font-size: .98rem; display: flex; gap: 10px; align-items: baseline; }
+  .lines li i { font-style: normal; font-size: 1.2rem; }
+
+  /* підсторінки */
+  .subtabs { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 14px; border-bottom: 2px solid var(--leaf); }
+  .subtabs button { font: 600 .98rem var(--display); cursor: pointer; border: 0; background: transparent; color: var(--muted);
+    padding: 8px 16px; border-radius: 8px 8px 0 0; margin-bottom: -2px; border-bottom: 2px solid transparent; }
+  .subtabs button:hover { color: var(--forest); background: #D5E8DC; }
+  .subtabs button.on { background: var(--leaf); color: #fff; border-bottom-color: var(--leaf); }
+  .sub { display: none; } .sub.on { display: block; }
+
+  /* кроки */
+  .steps { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .steps button { font: inherit; cursor: pointer; border: 2px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 6px; text-align: center; font-size: .88rem; color: var(--ink); line-height: 1.25; }
+  .steps button b { display: block; font: 600 1.4rem var(--display); color: var(--leaf); }
+  .steps button.on { border-color: var(--leaf); background: var(--leaf-soft); }
+  .stepcard { background: #fff; border-radius: 10px; padding: 12px 18px; box-shadow: inset 4px 0 0 var(--leaf); min-height: 4em; margin-top: 10px; }
+  .qnav { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+
+  /* файли та архів */
+  .desk { background: #fff; border-radius: 10px; padding: 14px; display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; min-height: 210px; position: relative; }
+  .fileb { width: 150px; text-align: center; transition: all .35s; }
+  .fileb .bar { margin: 0 auto; width: 70px; border-radius: 6px 6px 2px 2px; transition: height .5s; display: grid; place-items: center; color: #fff; font: 700 .8rem var(--mono); }
+  .fileb .nm { font-size: .85rem; margin-top: 4px; }
+  .fileb .sz { font: 700 .9rem var(--mono); color: var(--forest); }
+  .arch { border: 3px dashed var(--sun); border-radius: 12px; padding: 10px 10px 4px; display: flex; gap: 8px; align-items: flex-end; background: var(--sun-soft); position: relative; }
+  .arch .alabel { position: absolute; top: -14px; left: 12px; background: var(--sun); color: var(--ink); font: 700 .8rem var(--mono); padding: 1px 8px; border-radius: 6px; }
+  .total { font-size: 1rem; margin-top: 10px; }
+  .total b { font-family: var(--mono); }
+
+  /* таблиці */
+  .ftable { border-collapse: collapse; width: 100%; max-width: 760px; margin: 6px 0 4px; font-size: .92rem; background: #fff; }
+  .ftable th { text-align: left; font-family: var(--display); font-weight: 600; color: #fff; background: var(--forest); padding: 7px 12px; }
+  .ftable td { padding: 6px 12px; border-bottom: 1px solid var(--line); }
+  .ftable td.code { font: 700 1rem var(--mono); color: var(--blue); }
+
+  /* контекстне меню */
+  .menuwrap { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: start; }
+  .fileicon { display: flex; gap: 10px; align-items: center; background: #fff; border-radius: 8px; padding: 8px 12px; font-size: .95rem; margin-bottom: 8px; }
+  .cmenu { background: #fff; border: 1px solid #B8C4BC; border-radius: 8px; padding: 6px 0; font-size: .92rem; }
+  .cmenu button { font: inherit; display: block; width: 100%; text-align: left; background: none; border: 0; padding: 5px 16px; cursor: pointer; color: var(--ink); }
+  .cmenu button:hover, .cmenu button.on { background: var(--leaf-soft); }
+  .cmenu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+  .cmenu .grp { padding: 4px 16px 2px; font: 600 .78rem var(--display); color: var(--muted); }
+
+  /* вікно 7-Zip */
+  .win { background: #fff; border: 1px solid #9FB0A5; border-radius: 8px; overflow: hidden; max-width: 760px; }
+  .win .wtitle { background: #EDF2EF; padding: 4px 12px; font-size: .85rem; color: var(--muted); }
+  .tool { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .tool button { font: inherit; font-size: .8rem; background: none; border: 2px solid transparent; border-radius: 6px; margin: 4px 2px; padding: 4px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 76px; color: var(--ink); }
+  .tool button:hover { background: var(--leaf-soft); }
+  .tool button.ok { border-color: var(--leaf); background: var(--leaf-soft); }
+  .tool button.bad { border-color: var(--red); background: var(--red-soft); }
+  .tool svg { width: 30px; height: 30px; }
+  .wlist { font-size: .85rem; }
+  .wlist div { display: grid; grid-template-columns: 1fr 90px 90px; padding: 3px 12px; border-bottom: 1px solid #EEF3F0; }
+  .wlist div:first-child { color: var(--muted); font-weight: 600; }
+  .task { font-weight: 600; margin: 0 0 8px; min-height: 1.5em; }
+  .why { margin: 10px 0 0; font-size: .93rem; min-height: 1.4em; }
+  .why.ok { color: var(--forest); } .why.bad { color: var(--red); }
+
+  /* SFX */
+  .people { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+  .person { background: #fff; border-radius: 10px; padding: 12px 16px; border-top: 4px solid var(--line); min-height: 6.5em; }
+  .person h4 { margin: 0 0 6px; font: 600 1rem var(--display); color: var(--forest); }
+  .person.ok { border-top-color: var(--leaf); } .person.bad { border-top-color: var(--red); }
+  .person .res { font-size: .93rem; }
+
+  /* надмірність */
+  .redund { display: grid; gap: 8px; max-width: 760px; margin-top: 8px; }
+  .rrow { display: grid; grid-template-columns: 130px 1fr; gap: 12px; align-items: center; font-size: .95rem; }
+  .rbar { height: 22px; border-radius: 4px; background: var(--leaf); }
+
+  /* текст із заміною */
+  .txt { background: #fff; border-radius: 10px; padding: 12px 16px; font-size: 1rem; line-height: 1.6; }
+  .txt mark { background: var(--sun-soft); color: var(--orange); font-weight: 700; border-radius: 3px; padding: 0 2px; }
+  select { font: inherit; font-size: .95rem; padding: 4px 8px; border: 2px solid var(--leaf); border-radius: 8px; background: #fff; color: var(--ink); }
+  .cmp { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 10px; font-size: .95rem; }
+  .cmp b { font-family: var(--mono); color: var(--forest); }
+
+  /* Хаффман */
+  .letters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .letters button { font: 700 1.2rem var(--mono); width: 52px; height: 46px; border-radius: 8px; border: 2px solid var(--leaf); background: #fff; color: var(--forest); cursor: pointer; }
+  .letters button:hover { background: var(--leaf-soft); }
+  .word { font: 700 1.6rem var(--mono); letter-spacing: .08em; min-height: 1.6em; background: #fff; border-radius: 8px; padding: 4px 12px; }
+  .bits { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; font: 700 1rem var(--mono); }
+  .bits span { background: #fff; border-radius: 6px; padding: 2px 8px; border: 1px solid var(--line); }
+  .bits span small { display: block; font: 600 .7rem var(--text); color: var(--muted); text-align: center; }
+  .meter { margin-top: 12px; display: grid; gap: 6px; max-width: 760px; }
+  .mrow { display: grid; grid-template-columns: 190px 1fr 80px; gap: 10px; align-items: center; font-size: .9rem; }
+  .mbar { height: 18px; border-radius: 4px; transition: width .3s; }
+
+  /* RLE */
+  .rlewrap { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
+  .grid { display: grid; grid-template-columns: repeat(12, 30px); gap: 2px; background: #9FB0A5; padding: 2px; border-radius: 4px; width: max-content; }
+  .grid button { width: 30px; height: 30px; border: 0; padding: 0; cursor: pointer; background: #fff; }
+  .grid button.k { background: #17261D; }
+  .codes { font: 600 .95rem var(--mono); }
+  .codes div { height: 32px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .codes small { font: 600 .78rem var(--text); color: var(--muted); }
+  .codes .worse { color: var(--red); }
+
+  /* питання */
+  .quiz { margin-top: 14px; max-width: 760px; }
+  .qcard { background: #fff; border-radius: 10px; padding: 14px 18px; border-top: 4px solid var(--leaf); }
+  .qnum { font: 600 .85rem var(--display); color: var(--muted); margin-bottom: 4px; }
+  .qtext { font-weight: 600; margin-bottom: 10px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opts button { font: inherit; font-size: .95rem; cursor: pointer; padding: 6px 14px; border-radius: 8px; border: 2px solid var(--line); background: #fff; color: var(--ink); }
+  .opts button:hover:not(:disabled) { border-color: var(--leaf); }
+  .opts button.ok { border-color: var(--leaf); background: var(--leaf-soft); color: var(--forest); font-weight: 700; }
+  .opts button.bad { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+  .opts button:disabled { cursor: default; }
+  .score { font-weight: 700; color: var(--forest); }
+
+  @media (max-width: 860px) {
+    .facts { grid-template-columns: 1fr; }
+    .lines { grid-template-columns: 1fr; }
+    .menuwrap, .rlewrap { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    html, body { font-size: 17px; }
+    .title h1 { font-size: 1.45rem; }
+    nav button { min-width: 104px; } nav .thumb { height: 52px; font-size: 1.7rem; }
+    main { padding-top: 22px; }
+    .bench { padding: 14px 10px; }
+    .goals button { grid-template-columns: 44px 1fr; } .goals .go { display: none; }
+    .subtabs button { padding: 7px 10px; font-size: .9rem; }
+    .steps button { font-size: .75rem; }
+    .fileb { width: 92px; } .fileb .bar { width: 52px; }
+    .people { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: repeat(12, 22px); } .grid button { width: 22px; height: 22px; }
+    .codes div { height: 24px; font-size: .8rem; }
+    .mrow { grid-template-columns: 110px 1fr 60px; font-size: .8rem; }
+    .rrow { grid-template-columns: 90px 1fr; }
+    .wlist div { grid-template-columns: 1fr 70px 70px; }
+    .ftable { font-size: .72rem; } .ftable th, .ftable td { padding: 4px 5px; } .ftable td.code { font-size: .8rem; }
+  }
+  .tablewrap { overflow-x: auto; max-width: 100%; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="title"><h1>Програми-архіватори. Методи стиснення даних</h1><span>Інформатика, 8 клас, урок №18</span></div>
+  <div class="strip">
+    <nav aria-label="Частини уроку">
+      <button class="on" data-tab="t0"><span class="thumb">🎯</span><span class="cap"><b>1</b>Мета уроку</span></button>
+      <button data-tab="t1"><span class="thumb">🗜️</span><span class="cap"><b>2</b>Архів і архіватори</span></button>
+      <button data-tab="t2"><span class="thumb">🧰</span><span class="cap"><b>3</b>Функції архіваторів</span></button>
+      <button data-tab="t3"><span class="thumb">📂</span><span class="cap"><b>4</b>Як працювати з архівами</span></button>
+      <button data-tab="t4"><span class="thumb">✂️</span><span class="cap"><b>5</b>Методи стиснення</span></button>
+      <button data-tab="t5"><span class="thumb tx">0110</span><span class="cap"><b>6</b>Алгоритм Хаффмана</span></button>
+      <button data-tab="t6"><span class="thumb tx">Б8Ч3</span><span class="cap"><b>7</b>Метод RLE</span></button>
+      <button data-tab="t7"><span class="thumb">✅</span><span class="cap"><b>8</b>Перевір себе</span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ===== 1. Мета ===== -->
+  <section id="t0" class="on">
+    <h2>Сьогодні на уроці ми з вами:</h2>
+    <ul class="goals">
+      <li><button data-go="t2"><span class="ico">🧰</span><span class="gtxt">дізнаємось, які функції виконують програми-архіватори;</span><span class="go">Відкрити</span></button></li>
+      <li><button data-go="t3"><span class="ico">📂</span><span class="gtxt">навчимося, як працювати з архівами;</span><span class="go">Відкрити</span></button></li>
+      <li><button data-go="t4"><span class="ico">✂️</span><span class="gtxt">з'ясуємо, у чому полягають основні методи стиснення даних.</span><span class="go">Відкрити</span></button></li>
+    </ul>
+  </section>
+
+  <!-- ===== 2. Архів ===== -->
+  <section id="t1">
+    <div class="theory">
+      <h2>Архів і програми-архіватори</h2>
+      <p class="lead">При передаванні даних через комп'ютерну мережу, а також при збереженні резервних копій файлів суттєвим є їх обсяг. Тому часто застосовують стискання файлів. Стискати можна не лише один файл, а й папку, що містить кілька файлів чи папок. Результатом стискання є запакований файл, або архів.</p>
+      <div class="def"><dfn>Архів</dfn> - це набір даних, які переміщуються до сховища для довгострокового зберігання. Вони зберігаються окремо з міркувань безпеки.</div>
+      <p>Створювати архіви та працювати з ними дають можливість спеціальні програми, які називають <b>архіваторами</b> та програмами резервного копіювання. Часто вживаними є такі програми-архіватори:</p>
+      <div class="facts" style="--n:3">
+        <div><b>7-Zip</b><span>архіви з розширенням <span class="ext">7z</span></span></div>
+        <div><b>WinRAR</b><span>архіви з розширенням <span class="ext">rar</span></span></div>
+        <div><b>WinZip</b><span>архіви з розширенням <span class="ext">zip</span></span></div>
+      </div>
+      <p style="margin-top:16px">Архівація передбачає упакування і стискання даних. Упакування і стискання (компресія) - не одне й те саме.</p>
+      <div class="facts">
+        <div><b>Упакування</b><span>злиття кількох файлів або папок в єдиний файл, який називається архівом.</span></div>
+        <div><b>Стискання</b><span>скорочення обсягу вихідного файлу або групи файлів.</span></div>
+      </div>
+    </div>
+    <div class="bench">
+      <h3>Спробуй сам: упакування і стискання</h3>
+      <p class="hint">Натискай кроки по черзі й стеж за розміром файлів.</p>
+      <div class="steps" id="packSteps" style="--n:3"></div>
+      <div class="desk" id="desk"></div>
+      <div class="total" id="packTotal"></div>
+      <div class="stepcard" id="packCard"></div>
+      <div class="qnav"><button class="btn" id="packPrev">Назад</button><button class="btn main" id="packNext">Далі</button></div>
+    </div>
+  </section>
+
+  <!-- ===== 3. Функції ===== -->
+  <section id="t2">
+    <div class="theory">
+      <h2>Які функції виконують програми-архіватори?</h2>
+      <p class="lead">До базових функцій, які виконують більшість сучасних архіваторів, належать:</p>
+      <ul class="lines">
+        <li><i>🆕</i>створення нових архівів</li>
+        <li><i>📤</i>розпаковування файлів із архівів</li>
+        <li><i>➕</i>додавання файлів до архіву</li>
+        <li><i>🚀</i>створення архівів, що саморозпаковуються</li>
+        <li><i>💾</i>створення розподілених архівів на носіях малої ємності</li>
+        <li><i>🔎</i>тестування цілісності структури архівів</li>
+        <li><i>🩹</i>повне або часткове відновлення пошкоджених архівів</li>
+        <li><i>🔒</i>захист архівів від перегляду й несанкціонованої модифікації</li>
+      </ul>
+    </div>
+    <div class="bench">
+      <h3>Спробуй сам: яка функція допоможе?</h3>
+      <p class="hint">Прочитай ситуацію й обери функцію архіватора, яка розв'яже проблему.</p>
+      <div class="quiz" id="quizFn"></div>
+    </div>
+  </section>
+
+  <!-- ===== 4. Робота з архівами ===== -->
+  <section id="t3">
+    <div class="theory">
+      <h2>Як працювати з архівами?</h2>
+      <div class="subtabs">
+        <button class="on" data-sub="s31">Контекстне меню</button>
+        <button data-sub="s32">Вікно архіватора</button>
+        <button data-sub="s33">Архів, що саморозпаковується</button>
+      </div>
+
+      <div class="sub on" id="s31">
+        <p>Швидко створити файл архіву із значеннями його властивостей, що встановлені за замовчуванням, або розпакувати архів можна за допомогою <b>контекстного меню</b>: якщо на комп'ютері встановлено програму-архіватор, то вказівки для виконання найбільш уживаних операцій з архівами виносяться у контекстне меню.</p>
+        <div class="bench">
+          <h3>Спробуй сам: контекстне меню</h3>
+          <p class="hint">Обери файл і натисни вказівку в меню 7-Zip. Подивись, що станеться.</p>
+          <div class="btns" id="ctxFiles"></div>
+          <div class="menuwrap">
+            <div>
+              <div class="fileicon" id="ctxIcon"></div>
+              <div class="cmenu" id="ctxMenu"></div>
+            </div>
+            <div class="stepcard" id="ctxRes" style="margin-top:0"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub" id="s32">
+        <p>Для <b>додавання</b> файлів до щойно створеного або відкритого архіву слід вибрати в програмі-архіваторі вказівку <b>Додати</b>, а потім знайти і позначити потрібні файли та ще раз скористатися вказівкою <b>Додати</b>, тобто підтвердити виконання раніше вибраної вказівки.</p>
+        <p>Для <b>витягнення</b> з архіву одного або кількох файлів спочатку слід за допомогою програми-архіватора знайти архів, виділити ті файли, які слід розпакувати, та вибрати вказівку розпаковування, вказавши відповідне місце на диску для розміщення файлів, які розкриватимуться.</p>
+        <div class="def">При створенні архіву та занесенні до нього файлів і при його розкриванні залишаються незмінними файли-джерела: при архівуванні - файли, що стискаються; при розкриванні архіву - стиснені файли.</div>
+        <div class="bench">
+          <h3>Спробуй сам: кнопки вікна 7-Zip</h3>
+          <p class="hint">Прочитай завдання й натисни потрібну кнопку на панелі інструментів.</p>
+          <p class="task" id="winTask"></p>
+          <div class="win">
+            <div class="wtitle">7-Zip: Фото_з_екскурсії.7z</div>
+            <div class="tool" id="winTool"></div>
+            <div class="wlist">
+              <div><span>Ім'я</span><span>Розмір</span><span>Стиснутий</span></div>
+              <div><span>📄 Звіт.docx</span><span>48 КБ</span><span>41 КБ</span></div>
+              <div><span>🖼️ Музей.jpg</span><span>2 310 КБ</span><span>2 296 КБ</span></div>
+              <div><span>🖼️ Мапа.bmp</span><span>5 760 КБ</span><span>384 КБ</span></div>
+            </div>
+          </div>
+          <p class="why" id="winWhy"></p>
+          <div class="qnav"><button class="btn main" id="winNext" hidden>Наступне завдання</button><span class="score" id="winScore"></span></div>
+        </div>
+      </div>
+
+      <div class="sub" id="s33">
+        <p>У тих випадках, коли архівація виконується для передавання пакета документів споживачеві, слід передбачити наявність у нього програмного засобу, необхідного для розпаковування вихідних даних з архіву.</p>
+        <div class="def">У разі, якщо користувач не має необхідної програми-архіватора, на основі звичайного архіву можна створити <dfn>архів, що саморозпаковується</dfn>, шляхом приєднання невеликого програмного модуля.</div>
+        <p>Файл архіву отримує розширення <span class="ext">exe</span>, що свідчить про те, що він є виконуваним файлом. Користувач зможе запустити цей файл як звичайну програму, після чого розпакування архіву відбудеться на його комп'ютері автоматично.</p>
+        <div class="bench">
+          <h3>Спробуй сам: хто зможе відкрити архів?</h3>
+          <p class="hint">Обери, який архів надіслати друзям. В Оксани встановлено 7-Zip, у Тараса архіватора немає.</p>
+          <div class="btns" id="sfxBtns"></div>
+          <div class="people">
+            <div class="person" id="pOksana"><h4>Оксана: є 7-Zip</h4><div class="res"></div></div>
+            <div class="person" id="pTaras"><h4>Тарас: архіватора немає</h4><div class="res"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 5. Методи стиснення ===== -->
+  <section id="t4">
+    <div class="theory">
+      <h2>У чому полягають основні методи стиснення даних?</h2>
+      <div class="def">Характерною особливістю більшості форматів даних, з якими традиційно працює користувач, є певна <dfn>надмірність</dfn>. Ступінь надмірності залежить від типу даних.</div>
+      <p>Наприклад, у відеофайлів вона, як правило, в кілька разів менша, ніж у графічних, а в графічних у кілька разів менша, ніж у текстових. Крім того, ступінь надмірності даних залежить від прийнятої системи кодування.</p>
+      <div class="redund">
+        <div class="rrow"><span>📄 текст</span><div class="rbar" style="width:100%"></div></div>
+        <div class="rrow"><span>🖼️ графіка</span><div class="rbar" style="width:34%"></div></div>
+        <div class="rrow"><span>🎬 відео</span><div class="rbar" style="width:11%"></div></div>
+      </div>
+      <p class="hint" style="margin-top:6px">Довжина смуги показує, наскільки більша надмірність (не точні числа).</p>
+      <p style="margin-top:14px">Для зменшення розмірів даних використовують стиснення даних за спеціальними алгоритмами (методами) стиснення.</p>
+      <div class="facts" style="--n:3">
+        <div><b>Перекодування</b><span>Алгоритм Д. Хаффмана та алгоритм Шеннона-Фано: символи, що частіше трапляються, кодуються меншою кількістю символів, а рідші - більшою. <a href="#" data-go="t5">Приклад</a></span></div>
+        <div><b>Метод RLE</b><span>Кодування повторів: послідовність однотипних даних замінюють її скороченим описом. <a href="#" data-go="t6">Приклад</a></span></div>
+        <div><b>Заміна сполучень</b><span>Часте сполучення букв замінюють короткою комбінацією символів, і довжина тексту зменшується.</span></div>
+      </div>
+      <p style="margin-top:14px">Кожна з програм-архіваторів працює за різними алгоритмами архівування різних типів даних. У реальних програмах-архіваторах процедура пошуку та перекодування даних відбувається значно складніше.</p>
+    </div>
+    <div class="bench">
+      <h3>Спробуй сам: заміна сполучень букв</h3>
+      <p class="hint">Обери текст, сполучення, яке замінюємо, і коротку комбінацію. Порівняй довжину тексту до і після.</p>
+      <div class="btns" id="repTexts"></div>
+      <div class="btns" style="align-items:center">
+        <label>Замінити <select id="repWord"></select></label>
+        <label>на <select id="repCode"></select></label>
+      </div>
+      <div class="txt" id="repOut"></div>
+      <div class="cmp" id="repCmp"></div>
+    </div>
+  </section>
+
+  <!-- ===== 6. Хаффман ===== -->
+  <section id="t5">
+    <div class="theory">
+      <h2>Алгоритм Хаффмана</h2>
+      <p class="lead">Розглянемо простий приклад. Нехай задано текст, в якому літера A входить 10 разів, B - 8 разів, C - 6 разів, D - 5 разів, E і F - по 4 рази. Тоді один із можливих варіантів кодування за алгоритмом Хаффмана наведено в таблиці.</p>
+      <div class="tablewrap"><table class="ftable">
+        <tr><th>Символ</th><th>Частота входження</th><th>Бітовий код</th><th>Символ</th><th>Частота входження</th><th>Бітовий код</th></tr>
+        <tr><td>A</td><td>10</td><td class="code">00</td><td>D</td><td>5</td><td class="code">101</td></tr>
+        <tr><td>B</td><td>8</td><td class="code">01</td><td>E</td><td>4</td><td class="code">110</td></tr>
+        <tr><td>C</td><td>6</td><td class="code">100</td><td>F</td><td>4</td><td class="code">111</td></tr>
+      </table></div>
+      <p style="margin-top:10px">Найчастіші літери A і B отримали коди з двох бітів, рідші - з трьох. У стиснутому таким способом файлі має міститися таблиця кодування і додаткові службові відомості.</p>
+      <div class="qa">
+        <h3>Скільки бітів займе весь текст із прикладу?</h3>
+        <button class="btn" data-ans="ans51">Показати відповідь</button>
+        <div class="ans" id="ans51" hidden>Якщо кожну з 6 літер кодувати однаково трьома бітами: 37 літер · 3 = 111 бітів. За кодами Хаффмана: 10·2 + 8·2 + 6·3 + 5·3 + 4·3 + 4·3 = 93 біти. Економія - 18 бітів.</div>
+      </div>
+    </div>
+    <div class="bench">
+      <h3>Спробуй сам: закодуй слово</h3>
+      <p class="hint">Складай слово з літер A-F. Під словом видно код кожної літери, а нижче - скільки бітів потрібно.</p>
+      <div class="letters" id="hLetters"></div>
+      <div class="btns"><button class="btn" id="hBack">Стерти літеру</button><button class="btn" id="hClear">Очистити</button></div>
+      <div class="btns" id="hPresets"></div>
+      <div class="word" id="hWord"></div>
+      <div class="bits" id="hBits"></div>
+      <div class="meter" id="hMeter"></div>
+    </div>
+  </section>
+
+  <!-- ===== 7. RLE ===== -->
+  <section id="t6">
+    <div class="theory">
+      <h2>Метод RLE</h2>
+      <div class="def">Алгоритм <dfn>RLE</dfn> (англ. Run-Length Encoding - кодування повторів або довжин серій) використовується частіше для кодування графічних даних. Цей метод передбачає заміну послідовності однотипних даних її скороченим описом.</div>
+      <p>Наприклад, рядок пікселів <b>ББББББББЧЧЧ</b> (Б - білий, Ч - чорний) записують як <b>Б8Ч3</b>: замість 11 символів - 4.</p>
+    </div>
+    <div class="bench">
+      <h3>Спробуй сам: намалюй і стисни</h3>
+      <p class="hint">Клацай по клітинках, щоб зробити їх чорними або білими. Праворуч одразу видно код RLE кожного рядка.</p>
+      <div class="btns" id="rlePresets"></div>
+      <div class="rlewrap">
+        <div class="grid" id="rleGrid"></div>
+        <div class="codes" id="rleCodes"></div>
+      </div>
+      <div class="meter" id="rleMeter"></div>
+    </div>
+  </section>
+
+  <!-- ===== 8. Перевір себе ===== -->
+  <section id="t7">
+    <h2>Перевір себе</h2>
+    <p class="hint">Порядок питань щоразу інший.</p>
+    <div class="quiz" id="quizAll"></div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const fmtN = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+/* ---------- вкладки ---------- */
+function openTab(id) {
+  $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
+  $$('main > section').forEach(s => s.classList.toggle('on', s.id === id));
+  const b = $(`nav button[data-tab="${id}"]`); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  window.scrollTo({ top: 0 });
+}
+$$('nav button').forEach(b => b.onclick = () => openTab(b.dataset.tab));
+$$('[data-go]').forEach(b => b.onclick = e => { e.preventDefault(); openTab(b.dataset.go); });
+$$('.subtabs button').forEach(b => b.onclick = () => {
+  const box = b.closest('section');
+  box.querySelectorAll('.subtabs button').forEach(x => x.classList.toggle('on', x === b));
+  box.querySelectorAll('.sub').forEach(s => s.classList.toggle('on', s.id === b.dataset.sub));
+});
+$$('[data-ans]').forEach(b => b.onclick = () => { const a = $('#' + b.dataset.ans); a.hidden = !a.hidden; b.textContent = a.hidden ? 'Показати відповідь' : 'Сховати відповідь'; });
+function btnGroup(host, items, onPick, first = 0) {
+  host.innerHTML = '';
+  const bs = items.map((it, i) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = it.label;
+    b.onclick = () => { bs.forEach(x => x.classList.toggle('on', x === b)); onPick(it, i); }; host.appendChild(b); return b; });
+  if (first != null && bs[first]) bs[first].click();
+  return bs;
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- упакування і стискання ---------- */
+const FILES = [
+  { n: 'Твір.docx', ico: '📄', c: '#1F66C1', a: 120, z: 35 },
+  { n: 'Фото.jpg', ico: '🖼️', c: '#C8641E', a: 300, z: 296 },
+  { n: 'Малюнок.bmp', ico: '🎨', c: '#2E8B57', a: 900, z: 60 },
+];
+const PSTEPS = [
+  { t: 'Окремі файли', d: 'Три окремі файли. Щоб надіслати їх, треба прикріпити кожен окремо. Разом вони займають 1320 КБ.' },
+  { t: 'Упакування', d: '<b>Упакування</b>: файли злито в один файл-архів. Надсилати зручніше, але розмір майже не змінився.' },
+  { t: 'Стискання', d: '<b>Стискання</b>: архіватор зменшив обсяг. Малюнок BMP і текст стиснулися дуже сильно, а фото JPG - майже ніяк: воно вже стиснуте. Тому розмір архіву залежить від типу даних і від архіватора.' },
+];
+let pStep = 0;
+function drawPack() {
+  const pk = pStep >= 1, zp = pStep >= 2, H = v => Math.max(14, Math.round(v / 900 * 150));
+  const files = FILES.map(f => { const v = zp ? f.z : f.a;
+    return `<div class="fileb"><div class="bar" style="height:${H(v)}px;background:${f.c}">${f.ico}</div><div class="nm">${f.n}</div><div class="sz">${v} КБ</div></div>`; }).join('');
+  $('#desk').innerHTML = pk ? `<div class="arch"><span class="alabel">Мої_файли.7z</span>${files}</div>` : files;
+  const sum = FILES.reduce((s, f) => s + (zp ? f.z : f.a), 0);
+  $('#packTotal').innerHTML = pk ? `Розмір архіву: <b>${sum} КБ</b> ${zp ? '(було 1320 КБ)' : ''}` : `Разом: <b>${sum} КБ</b>, файлів: <b>3</b>`;
+  $('#packCard').innerHTML = PSTEPS[pStep].d;
+  $$('#packSteps button').forEach((b, i) => b.classList.toggle('on', i === pStep));
+  $('#packPrev').disabled = pStep === 0; $('#packNext').disabled = pStep === PSTEPS.length - 1;
+}
+PSTEPS.forEach((s, i) => { const b = document.createElement('button'); b.innerHTML = `<b>${i + 1}</b>${s.t}`; b.onclick = () => { pStep = i; drawPack(); }; $('#packSteps').appendChild(b); });
+$('#packPrev').onclick = () => { pStep = Math.max(0, pStep - 1); drawPack(); };
+$('#packNext').onclick = () => { pStep = Math.min(PSTEPS.length - 1, pStep + 1); drawPack(); };
+drawPack();
+
+/* ---------- вікторина ---------- */
+function quiz(host, all) {
+  let i = 0, score = 0, items = shuffle(all);
+  function draw() {
+    if (i >= items.length) {
+      host.innerHTML = `<div class="qcard"><div class="qtext">Готово! Правильних відповідей: <span class="score">${score} з ${items.length}</span></div><button class="btn main">Пройти ще раз</button></div>`;
+      host.querySelector('button').onclick = () => { i = 0; score = 0; items = shuffle(all); draw(); }; return;
+    }
+    const it = items[i];
+    host.innerHTML = `<div class="qcard"><div class="qnum">Питання ${i + 1} з ${items.length}</div><div class="qtext">${it.q}</div><div class="opts"></div><p class="why"></p><div class="qnav"><button class="btn main" hidden>Далі</button><span class="score">Бали: ${score}</span></div></div>`;
+    const opts = host.querySelector('.opts'), why = host.querySelector('.why'), next = host.querySelector('.qnav .btn');
+    shuffle(it.o.map((o, j) => j)).forEach(j => { const b = document.createElement('button'); b.textContent = it.o[j]; b.dataset.j = j; opts.appendChild(b);
+      b.onclick = () => {
+        const ok = j === it.a; if (ok) score++;
+        opts.querySelectorAll('button').forEach(x => { x.disabled = true; if (+x.dataset.j === it.a) x.classList.add('ok'); });
+        if (!ok) b.classList.add('bad');
+        why.className = 'why ' + (ok ? 'ok' : 'bad'); why.textContent = (ok ? '✔ Правильно. ' : '✘ Ні. ') + it.w;
+        host.querySelector('.score').textContent = `Бали: ${score}`; next.hidden = false; next.focus();
+      }; });
+    next.onclick = () => { i++; draw(); };
+  }
+  draw();
+}
+quiz($('#quizFn'), [
+  { q: 'Оксана хоче надіслати вчительці 15 фото з екскурсії одним файлом.', o: ['Створення нового архіву', 'Тестування цілісності', 'Відновлення архіву'], a: 0, w: 'Архіватор упакує всі фото в один файл-архів.' },
+  { q: 'У Тараса немає архіватора, але йому треба розпакувати ваші файли.', o: ['Розподілений архів', 'Архів, що саморозпаковується', 'Захист паролем'], a: 1, w: 'Такий архів (.exe) запускається як програма й розпаковується сам.' },
+  { q: 'Архів на 6 ГБ не вміщається на флешку на 4 ГБ.', o: ['Розподілений архів', 'Додавання файлів', 'Розпаковування'], a: 0, w: 'Розподілений архів ділиться на кілька частин - томів, кожна вміщається на свій носій.' },
+  { q: 'Архів довго лежав на старому диску. Треба перевірити, чи він не пошкоджений.', o: ['Тестування цілісності', 'Створення нового архіву', 'Додавання файлів'], a: 0, w: 'Тестування перевіряє структуру архіву без розпаковування.' },
+  { q: 'В архіві з контрольною роботою є відповіді. Ніхто, крім учителя, не має їх побачити.', o: ['Захист від перегляду', 'Розподілений архів', 'Тестування цілісності'], a: 0, w: 'Архіватор може зашифрувати архів паролем.' },
+  { q: 'Архів у листі пошкодився, частина файлів не відкривається.', o: ['Відновлення пошкодженого архіву', 'Створення архіву, що саморозпаковується', 'Додавання файлів'], a: 0, w: 'Архіватор може повністю або частково відновити пошкоджений архів.' },
+  { q: 'Олена вже створила архів і згадала, що забула покласти в нього ще одну презентацію.', o: ['Додавання файлів до архіву', 'Розпаковування', 'Тестування цілісності'], a: 0, w: 'Файл можна додати до вже наявного архіву, не створюючи новий.' },
+  { q: 'Учитель надіслав архів із завданнями, і їх треба відкрити на своєму комп\'ютері.', o: ['Розпаковування файлів', 'Створення нового архіву', 'Захист від перегляду'], a: 0, w: 'Щоб працювати з файлами, їх розпаковують (видобувають) з архіву.' },
+]);
+
+/* ---------- контекстне меню ---------- */
+const CFILES = [
+  { label: 'Звичайний файл', icon: '📄 Твір.docx', base: 'Твір', arch: false },
+  { label: 'Папка', icon: '📁 Фото_з_екскурсії', base: 'Фото_з_екскурсії', arch: false },
+  { label: 'Архів', icon: '🗜️ Завдання.7z', base: 'Завдання', arch: true },
+];
+let cFile = CFILES[0];
+function drawMenu() {
+  const b = cFile.base, items = cFile.arch
+    ? [['Відкрити архів', `Відкриється вікно 7-Zip зі списком файлів архіву ${b}.7z. Їх можна переглянути, не розпаковуючи.`],
+       ['Видобути файли...', 'Відкриється вікно «Видобути»: обираєш папку, куди розпакувати файли.'],
+       ['Видобути до поточної папки', 'Файли з архіву з\'являться в тій самій папці, де лежить архів.'],
+       [`Видобути до «${b}\\»`, `Буде створено папку «${b}», і в неї розпакуються всі файли. Сам архів залишиться без змін.`],
+       ['Тестувати архів', 'Архіватор перевірить, чи архів не пошкоджений. Файли не розпаковуються.']]
+    : [['Додати до архіву...', 'Відкриється вікно «Додати до архіву»: можна обрати формат (7z, zip), ступінь стиснення, пароль, створити SFX архів.'],
+       [`Додати до «${b}.7z»`, `Одразу з'явиться архів ${b}.7z у тій самій папці. Налаштування - за замовчуванням.`],
+       [`Додати до «${b}.zip»`, `Одразу з'явиться архів ${b}.zip. Формат zip відкривається навіть без 7-Zip, засобами Windows.`],
+       [`Стиснути до «${b}.7z» та надіслати`, `Буде створено ${b}.7z і відкриється лист у поштовій програмі з цим архівом.`]];
+  $('#ctxIcon').textContent = cFile.icon;
+  $('#ctxMenu').innerHTML = '<div class="grp">7-Zip</div>';
+  items.forEach(([t, r]) => { const x = document.createElement('button'); x.textContent = t;
+    x.onclick = () => { $$('#ctxMenu button').forEach(y => y.classList.toggle('on', y === x)); $('#ctxRes').innerHTML = `<b>${t}</b><br>${r}<br><span class="hint">Файл-джерело при цьому не змінюється.</span>`; };
+    $('#ctxMenu').appendChild(x); });
+  $('#ctxRes').innerHTML = '<span class="hint">Натисни вказівку в меню.</span>';
+}
+btnGroup($('#ctxFiles'), CFILES, f => { cFile = f; drawMenu(); });
+
+/* ---------- вікно 7-Zip ---------- */
+const ICONS = {
+  add: '<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#2E8B57"/><path d="M15 8v14M8 15h14" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>',
+  ext: '<svg viewBox="0 0 30 30"><path d="M5 6h20v6H5z" fill="#1F66C1"/><path d="M15 12v13M9 19l6 6 6-6" stroke="#1F66C1" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  test: '<svg viewBox="0 0 30 30"><path d="M5 16l7 7L25 8" stroke="#2E8B57" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  copy: '<svg viewBox="0 0 30 30"><rect x="5" y="9" width="13" height="16" rx="2" fill="none" stroke="#4F6357" stroke-width="2.5"/><rect x="12" y="4" width="13" height="16" rx="2" fill="#fff" stroke="#4F6357" stroke-width="2.5"/></svg>',
+  move: '<svg viewBox="0 0 30 30"><path d="M4 15h18M16 9l6 6-6 6" stroke="#C8641E" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  del: '<svg viewBox="0 0 30 30"><path d="M8 8l14 14M22 8L8 22" stroke="#C0392B" stroke-width="4" stroke-linecap="round"/></svg>',
+  info: '<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="#1F66C1"/><path d="M15 13v9" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="15" cy="8.5" r="2" fill="#fff"/></svg>',
+};
+const TOOLS = [['add', 'Додати'], ['ext', 'Видобути'], ['test', 'Тестувати'], ['copy', 'Копіювати'], ['move', 'Перемістити'], ['del', 'Видалити'], ['info', 'Інформація']];
+const WTASKS = [
+  { q: 'Додай до архіву ще файл «Квитки.pdf».', a: 'add', w: 'Кнопка «Додати» відкриває вибір файлів, які потрапляють в архів.' },
+  { q: 'Розпакуй з архіву лише малюнок «Мапа.bmp».', a: 'ext', w: 'Виділяєш файл і натискаєш «Видобути», потім обираєш папку.' },
+  { q: 'Перевір, чи архів не пошкоджений.', a: 'test', w: '«Тестувати» перевіряє цілісність архіву.' },
+  { q: 'Прибери з архіву файл «Звіт.docx», який потрапив туди помилково.', a: 'del', w: '«Видалити» прибирає виділений файл з архіву.' },
+  { q: 'Дізнайся, скільки файлів в архіві і який його загальний розмір.', a: 'info', w: '«Інформація» показує властивості архіву або виділеного файлу.' },
+];
+let wOrder = shuffle(WTASKS), wi = 0, wScore = 0, wDone = false;
+TOOLS.forEach(([k, t]) => { const b = document.createElement('button'); b.dataset.k = k; b.innerHTML = ICONS[k] + t;
+  b.onclick = () => { if (wDone) return; const task = wOrder[wi], ok = k === task.a; wDone = true; if (ok) wScore++;
+    $$('#winTool button').forEach(x => { if (x.dataset.k === task.a) x.classList.add('ok'); }); if (!ok) b.classList.add('bad');
+    $('#winWhy').className = 'why ' + (ok ? 'ok' : 'bad'); $('#winWhy').textContent = (ok ? '✔ Так. ' : '✘ Ні. ') + task.w;
+    $('#winScore').textContent = `Правильно: ${wScore} з ${wi + 1}`; $('#winNext').hidden = false;
+    $('#winNext').textContent = wi === wOrder.length - 1 ? 'Почати знову' : 'Наступне завдання'; };
+  $('#winTool').appendChild(b); });
+function drawWin() { wDone = false; $$('#winTool button').forEach(x => x.classList.remove('ok', 'bad')); $('#winWhy').textContent = ''; $('#winNext').hidden = true;
+  $('#winTask').textContent = `Завдання ${wi + 1} з ${wOrder.length}. ${wOrder[wi].q}`; }
+$('#winNext').onclick = () => { if (wi === wOrder.length - 1) { wOrder = shuffle(WTASKS); wi = 0; wScore = 0; $('#winScore').textContent = ''; } else wi++; drawWin(); };
+drawWin();
+
+/* ---------- SFX ---------- */
+const SFX = [
+  { label: 'Звичайний архів Фото.7z', o: [1, 'Відкриває архів у 7-Zip і видобуває фото.'], t: [0, 'Windows не знає, чим відкрити файл .7z. Фото Тарас не побачить.'] },
+  { label: 'Архів Фото.zip', o: [1, 'Відкриває архів у 7-Zip.'], t: [1, 'Формат zip Windows відкриває без архіватора, тож фото Тарас побачить.'] },
+  { label: 'Архів, що саморозпаковується, Фото.exe', o: [1, 'Запускає файл, і фото розпаковуються автоматично.'], t: [1, 'Запускає файл як звичайну програму, і фото розпаковуються самі. Архіватор не потрібен.'] },
+];
+btnGroup($('#sfxBtns'), SFX, s => {
+  [['#pOksana', s.o], ['#pTaras', s.t]].forEach(([id, [ok, txt]]) => { const p = $(id); p.className = 'person ' + (ok ? 'ok' : 'bad');
+    p.querySelector('.res').innerHTML = (ok ? '✔ ' : '✘ ') + txt; });
+}, null);
+$$('.person .res').forEach(r => r.innerHTML = '<span class="hint">Обери архів.</span>');
+
+/* ---------- заміна сполучень ---------- */
+const RTEXTS = [
+  { label: 'Про комп\'ютер', t: "Комп'ютер допомагає вчитися. На уроці ми вмикаємо комп'ютер, а комп'ютерна програма перевіряє завдання. Комп'ютеризація школи робить комп'ютерні класи сучаснішими.", w: ["комп'ютер", 'програм', 'школ'] },
+  { label: 'Про архіви', t: 'Архіватор створює архів. Архівація зменшує обсяг файлів, а архів легше надіслати. Архіватор також розпаковує архіви й перевіряє архівні файли.', w: ['архів', 'файл', 'обсяг'] },
+  { label: 'Про інформацію', t: 'Інформація потрібна всім. Інформаційні технології допомагають шукати інформацію, а інформатика вчить працювати з інформацією безпечно.', w: ['інформа', 'технолог', 'безпеч'] },
+];
+const RCODES = ['чц', '#', '@1'];
+let rText = RTEXTS[0];
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+function drawRep() {
+  const w = $('#repWord').value, c = $('#repCode').value;
+  const re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  const n = (rText.t.match(re) || []).length;
+  const out = rText.t.replace(re, '\u0000');
+  $('#repOut').innerHTML = esc(out).split('\u0000').join(`<mark>${esc(c)}</mark>`);
+  const before = rText.t.length, after = before - n * w.length + n * c.length;
+  $('#repCmp').innerHTML = `<span>Замін: <b>${n}</b></span><span>Символів до: <b>${before}</b></span><span>Після: <b>${after}</b></span><span>Коротше на: <b>${Math.round((before - after) / before * 100)} %</b></span>`;
+}
+function fillWords() { $('#repWord').innerHTML = rText.w.map(w => `<option>${w}</option>`).join(''); drawRep(); }
+$('#repCode').innerHTML = RCODES.map(c => `<option>${c}</option>`).join('');
+$('#repWord').onchange = drawRep; $('#repCode').onchange = drawRep;
+btnGroup($('#repTexts'), RTEXTS, t => { rText = t; fillWords(); });
+
+/* ---------- Хаффман ---------- */
+const HC = { A: '00', B: '01', C: '100', D: '101', E: '110', F: '111' };
+let hw = 'BAD';
+Object.keys(HC).forEach(L => { const b = document.createElement('button'); b.textContent = L; b.onclick = () => { if (hw.length < 16) { hw += L; drawH(); } }; $('#hLetters').appendChild(b); });
+$('#hBack').onclick = () => { hw = hw.slice(0, -1); drawH(); };
+$('#hClear').onclick = () => { hw = ''; drawH(); };
+[['BAD', 'BAD'], ['CAFE', 'CAFE'], ['ABBA', 'ABBA'], ['FEED', 'FEED']].forEach(([l, v]) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = l; b.onclick = () => { hw = v; drawH(); }; $('#hPresets').appendChild(b); });
+function meter(host, rows) {
+  const mx = Math.max(1, ...rows.map(r => r[1]));
+  host.innerHTML = rows.map(([t, v, c]) => `<div class="mrow"><span>${t}</span><div class="mbar" style="width:${v / mx * 100}%;background:${c}"></div><b>${v}</b></div>`).join('');
+}
+function drawH() {
+  $('#hWord').textContent = hw || ' ';
+  $('#hBits').innerHTML = [...hw].map(L => `<span><small>${L}</small>${HC[L]}</span>`).join('');
+  const hb = [...hw].reduce((s, L) => s + HC[L].length, 0);
+  meter($('#hMeter'), [['Хаффман, бітів', hb, 'var(--leaf)'], ['По 3 біти на літеру', hw.length * 3, 'var(--muted)']]);
+}
+drawH();
+
+/* ---------- RLE ---------- */
+const W = 12, Hh = 8;
+let px = Array(W * Hh).fill(0);
+const PIC = {
+  'Сердечко': ['............', '..XX....XX..', '.XXXX..XXXX.', '.XXXXXXXXXX.', '..XXXXXXXX..', '...XXXXXX...', '....XXXX....', '.....XX.....'],
+  'Прапорець': ['XXXXXXXXXXXX', 'XXXXXXXXXXXX', 'XXXXXXXXXXXX', 'XXXXXXXXXXXX', '............', '............', '............', '............'],
+  'Смуги': ['XXXX....XXXX', 'XXXX....XXXX', 'XXXX....XXXX', 'XXXX....XXXX', 'XXXX....XXXX', 'XXXX....XXXX', 'XXXX....XXXX', 'XXXX....XXXX'],
+  'Шахи': ['X.X.X.X.X.X.', '.X.X.X.X.X.X', 'X.X.X.X.X.X.', '.X.X.X.X.X.X', 'X.X.X.X.X.X.', '.X.X.X.X.X.X', 'X.X.X.X.X.X.', '.X.X.X.X.X.X'],
+  'Чисте поле': Array(8).fill('............'),
+};
+for (let i = 0; i < W * Hh; i++) { const b = document.createElement('button'); b.setAttribute('aria-label', `Рядок ${Math.floor(i / W) + 1}, клітинка ${i % W + 1}`);
+  b.onclick = () => { px[i] ^= 1; drawRLE(); }; $('#rleGrid').appendChild(b); }
+function rleRow(r) { let s = '', cur = px[r * W], n = 0;
+  for (let c = 0; c < W; c++) { const v = px[r * W + c]; if (v === cur) n++; else { s += (cur ? 'Ч' : 'Б') + n; cur = v; n = 1; } }
+  return s + (cur ? 'Ч' : 'Б') + n; }
+function drawRLE() {
+  $$('#rleGrid button').forEach((b, i) => b.classList.toggle('k', !!px[i]));
+  let tot = 0;
+  $('#rleCodes').innerHTML = Array.from({ length: Hh }, (_, r) => { const c = rleRow(r); tot += c.length;
+    return `<div><span class="${c.length > W ? 'worse' : ''}">${c}</span><small>${c.length} симв.</small></div>`; }).join('');
+  meter($('#rleMeter'), [['RLE, символів', tot, tot > W * Hh ? 'var(--red)' : 'var(--leaf)'], ['Без стиснення', W * Hh, 'var(--muted)']]);
+}
+btnGroup($('#rlePresets'), Object.keys(PIC).map(k => ({ label: k })), it => { px = PIC[it.label].join('').split('').map(ch => ch === 'X' ? 1 : 0); drawRLE(); });
+
+/* ---------- підсумкова вікторина ---------- */
+quiz($('#quizAll'), [
+  { q: 'Що таке упакування?', o: ['Злиття кількох файлів в один архів', 'Скорочення обсягу файлу', 'Видалення зайвих файлів'], a: 0, w: 'Упакування об\'єднує файли, а зменшує обсяг стискання.' },
+  { q: 'Яке розширення має архів, що саморозпаковується?', o: ['exe', '7z', 'zip', 'rar'], a: 0, w: 'Це виконуваний файл, його запускають як програму.' },
+  { q: 'Що відбувається з файлами-джерелами, коли створюють архів?', o: ['Залишаються незмінними', 'Видаляються', 'Стискаються на місці'], a: 0, w: 'Архіватор створює новий файл, а вихідні файли не змінює.' },
+  { q: 'У яких даних надмірність зазвичай найбільша?', o: ['Текстових', 'Графічних', 'Відео'], a: 0, w: 'У відео надмірність у кілька разів менша, ніж у графіки, а в графіки - ніж у тексту.' },
+  { q: 'Який метод частіше використовують для графічних даних?', o: ['RLE', 'Алгоритм Хаффмана', 'Заміна сполучень букв'], a: 0, w: 'RLE замінює однакові пікселі поспіль числом повторів.' },
+  { q: 'Як алгоритм Хаффмана кодує символи, що трапляються найчастіше?', o: ['Коротшим кодом', 'Довшим кодом', 'Однаковим кодом'], a: 0, w: 'Часті символи - менше бітів, рідкі - більше.' },
+  { q: 'Яким буде код RLE рядка ББББЧЧББББ?', o: ['Б4Ч2Б4', 'Б8Ч2', 'Б4Ч2', 'Ч2Б8'], a: 0, w: '4 білих, 2 чорних, ще 4 білих.' },
+  { q: 'Для якого рядка RLE невигідний?', o: ['БЧБЧБЧБЧ', 'ББББББББ', 'ЧЧЧЧББББ'], a: 0, w: 'Кожен піксель стає парою «буква + 1», і код удвічі довший.' },
+  { q: 'Яку вказівку 7-Zip обрати, щоб розпакувати лише один файл з архіву?', o: ['Видобути', 'Додати', 'Тестувати'], a: 0, w: 'Виділяєш файл і натискаєш «Видобути».' },
+  { q: 'Чому фото JPG у ZIP-архіві майже не зменшується?', o: ['Воно вже стиснуте', 'ZIP не працює з фото', 'Фото занадто мале'], a: 0, w: 'Формат JPG уже стискає дані, надмірності майже не лишилося.' },
+]);
+</script>
+</body>
+</html>
