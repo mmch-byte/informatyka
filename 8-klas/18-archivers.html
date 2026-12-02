@@ -217,17 +217,17 @@
 
   /* E. заміна сполучень */
   .rtext { font-size: 1.12rem; line-height: 1.9; max-width: 900px; margin: 6px auto; padding: 6px 8px; }
-  .occ { border-radius: 4px; padding: 0 1px; animation: occ var(--d) infinite; animation-delay: calc(var(--i) * .5s); white-space: nowrap; }
-  .occ .w, .occ .c { display: inline-block; vertical-align: bottom; overflow: hidden; white-space: nowrap; }
-  .occ .w { max-width: 10ch; animation: occW var(--d) infinite ease-in-out; animation-delay: calc(var(--i) * .5s); }
-  .occ .c { max-width: 0; color: var(--orange); font-weight: 700; animation: occC var(--d) infinite ease-in-out; animation-delay: calc(var(--i) * .5s); }
-  @keyframes occ { 0%, 8% { background: transparent; } 12%, 86% { background: var(--sun-soft); } 94%, 100% { background: transparent; } }
-  @keyframes occW { 0%, 36% { max-width: 10ch; opacity: 1; } 46%, 88% { max-width: 0; opacity: 0; } 96%, 100% { max-width: 10ch; opacity: 1; } }
-  @keyframes occC { 0%, 36% { max-width: 0; } 46%, 88% { max-width: 3ch; } 96%, 100% { max-width: 0; } }
-  .lenbar { display: grid; grid-template-columns: 150px 1fr 70px; gap: 10px; align-items: center; max-width: 760px; margin: 6px auto 0; font-size: .92rem; }
+  .occ { border-radius: 4px; padding: 0 2px; white-space: nowrap; background: color-mix(in srgb, var(--c) 16%, #fff); }
+  .occ .w, .occ .c { display: inline-block; vertical-align: bottom; overflow: hidden; white-space: nowrap; transition: max-width .6s ease-in-out, opacity .6s; }
+  .occ .w { max-width: 10ch; }
+  .occ .c { max-width: 0; color: var(--c); font-weight: 700; font-family: var(--mono); }
+  .occ.hi { background: color-mix(in srgb, var(--c) 28%, #fff); }
+  .occ.hi .w { max-width: 0; opacity: 0; }
+  .occ.hi .c { max-width: 4ch; }
+  .lenbar { display: grid; grid-template-columns: 150px 1fr 130px; gap: 10px; align-items: center; max-width: 760px; margin: 6px auto 0; font-size: .92rem; }
   .lenbar .bar { height: 18px; border-radius: 4px; background: var(--muted); }
-  .lenbar .bar.now { background: var(--leaf); transform-origin: left; animation: lenNow var(--d) infinite ease-in-out; }
-  @keyframes lenNow { 0%, 40% { transform: scaleX(1); } 52%, 88% { transform: scaleX(var(--k)); } 96%, 100% { transform: scaleX(1); } }
+  .lenbar .bar.now { background: var(--leaf); transform-origin: left; transition: transform 1.2s ease-in-out; }
+  .lenbar .bar.now.hi { transform: scaleX(var(--k)); }
   .lenbar b { font-family: var(--mono); color: var(--forest); }
 
   /* F. Хаффман */
@@ -245,9 +245,9 @@
 
   /* G. RLE */
   .gPtr { animation: gPtr var(--d) infinite ease-in-out; }
-  @keyframes gPtr { 0%, 6% { transform: translateX(0); width: 36px; opacity: 0; } 8% { opacity: 1; }
-    10%, 26% { x: 94px; width: 288px; } 32%, 40% { x: 382px; width: 108px; } 46%, 56% { x: 490px; width: 216px; }
-    60%, 100% { x: 94px; width: 612px; opacity: 0; } }
+  @keyframes gPtr { 0%, 6% { x: 202px; width: 36px; opacity: 0; } 8% { opacity: 1; }
+    10%, 26% { x: 202px; width: 288px; } 32%, 56% { x: 490px; width: 108px; }
+    60%, 100% { x: 202px; width: 396px; opacity: 0; } }
   .gC1 { animation: gC1 var(--d) infinite; } .gC2 { animation: gC2 var(--d) infinite; } .gC3 { animation: gC3 var(--d) infinite; }
   @keyframes gC1 { 0%, 20% { opacity: 0; transform: translateY(-14px); } 26%, 92% { opacity: 1; transform: translateY(0); } 98%, 100% { opacity: 0; } }
   @keyframes gC2 { 0%, 36% { opacity: 0; transform: translateY(-14px); } 40%, 92% { opacity: 1; transform: translateY(0); } 98%, 100% { opacity: 0; } }
@@ -258,6 +258,36 @@
   @keyframes gC4 { 0%, 74% { opacity: 0; transform: translateY(-14px); } 78%, 92% { opacity: 1; transform: translateY(0); } 98%, 100% { opacity: 0; } }
   .gSum { animation: gSum var(--d) infinite; }
   @keyframes gSum { 0%, 58% { opacity: 0; } 61%, 92% { opacity: 1; } 98%, 100% { opacity: 0; } }
+
+  /* покрокові сцени (керує JS) */
+  .scene [data-on] { opacity: 0; transition: opacity .35s; }
+  .scene [data-on].vis { opacity: 1; }
+  .scene .pop[data-on] { transform: scale(.6); transition: opacity .35s, transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+  .scene .pop[data-on].vis { transform: scale(1); }
+  .scene .grow[data-on] { opacity: 0; transform: scaleX(0); transform-origin: left center; transition: transform 1.4s ease-in-out, opacity .3s; }
+  .scene .grow[data-on].vis { opacity: 1; transform: scaleX(1); }
+  .scene .ring[data-on].vis { animation: ring .7s ease-out forwards; }
+  @keyframes ring { 0% { opacity: .95; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.8); } }
+  .scene .ui { font: 14px var(--text); fill: var(--ink); }
+  .scene .uib { font: 600 14px var(--text); fill: var(--ink); }
+  .scene .uis { font: 12px var(--text); fill: var(--muted); }
+  .dohead { margin: 16px 0 6px; }
+  ol.do { margin: 0; padding: 0; list-style: none; counter-reset: st; max-width: 900px; }
+  ol.do li { counter-increment: st; position: relative; padding: 6px 12px 6px 48px; border-radius: 8px; transition: background .3s; }
+  ol.do li::before { content: counter(st); position: absolute; left: 12px; top: 6px; width: 1.6em; height: 1.6em; display: grid; place-items: center; border-radius: 50%;
+    background: var(--bench); color: var(--forest); font: 600 .9rem var(--display); transition: background .3s, color .3s; }
+  ol.do li.hi { background: var(--sun-soft); }
+  ol.do li.hi::before { background: var(--sun); color: var(--ink); }
+  .k { display: inline-block; padding: 0 6px; border-radius: 5px; background: #fff; border: 1px solid var(--line); font-weight: 600; font-size: .95em; }
+  .dict { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; margin: 2px 0 6px; font-size: .95rem; }
+  .dict span { padding: 2px 10px; border-radius: 8px; background: color-mix(in srgb, var(--c) 18%, #fff); }
+  .dict b { color: var(--c); font-family: var(--mono); }
+  .ctype { display: grid; gap: 9px; max-width: 900px; margin: 0 auto; }
+  .crow { display: grid; grid-template-columns: 170px 1fr 150px; gap: 12px; align-items: center; font-size: .95rem; }
+  .cbar { height: 22px; border-radius: 4px; background: #E9EEEA; overflow: hidden; }
+  .cbar i { display: block; height: 100%; background: var(--leaf); transform-origin: left; animation: shr var(--d) infinite ease-in-out; }
+  @keyframes shr { 0%, 22% { transform: scaleX(1); } 42%, 90% { transform: scaleX(var(--k)); } 98%, 100% { transform: scaleX(1); } }
+  .crow b { font-family: var(--mono); color: var(--forest); font-size: .9rem; }
 
   @media (max-width: 860px) {
     .facts { grid-template-columns: 1fr; }
@@ -274,13 +304,17 @@
     .rrow { grid-template-columns: 90px 1fr; }
     .ftable { font-size: .72rem; } .ftable th, .ftable td { padding: 4px 5px; } .ftable td.code { font-size: .8rem; }
     .rtext { font-size: .95rem; }
-    .lenbar { grid-template-columns: 100px 1fr 50px; font-size: .8rem; }
+    .lenbar { grid-template-columns: 96px 1fr 96px; font-size: .8rem; }
     .subs { font-size: .95rem; }
+    .crow { grid-template-columns: 96px 1fr 92px; gap: 8px; font-size: .8rem; } .crow b { font-size: .75rem; }
+    ol.do li { padding: 5px 6px 5px 40px; font-size: .95rem; } ol.do li::before { left: 6px; top: 5px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .scene * { animation-play-state: paused !important; animation-delay: calc(var(--d) * -0.85) !important; }
     .beat5, .beat8 { animation: none !important; opacity: 0; }
     .beat5.first, .beat8.first { opacity: 1; }
+    .scene .ring { display: none; }
+    .scene [data-on], .scene .pop[data-on], .scene .grow[data-on] { transition: none; }
   }
 </style>
 </head>
@@ -388,64 +422,118 @@
   <!-- ===== 3. Функції ===== -->
   <section id="t2">
     <h2>Які функції виконують програми-архіватори?</h2>
-    <div class="scene" style="--d:16s" data-d="16" aria-label="Анімація: вісім функцій архіватора по черзі">
-      <svg viewBox="0 0 800 250">
-        <!-- 1 створення -->
-        <g class="beat8 first" style="--i:0">
-          <use href="#arc" x="365" y="70" width="70" height="80"/>
-          <g class="cDrop"><use href="#file" x="350" y="30" width="34" height="43" fill="#1F66C1"/><use href="#file" x="410" y="22" width="34" height="43" fill="#2E8B57"/></g>
-          <text x="400" y="215" class="big">Створення нового архіву</text>
-        </g>
-        <!-- 2 розпаковування -->
-        <g class="beat8" style="--i:1">
-          <use href="#arc" x="365" y="70" width="70" height="80"/>
-          <g class="cRise"><use href="#file" x="383" y="60" width="34" height="43" fill="#1F66C1"/></g>
-          <text x="400" y="215" class="big">Розпаковування файлів</text>
-        </g>
-        <!-- 3 додавання -->
-        <g class="beat8" style="--i:2">
-          <use href="#arc" x="390" y="70" width="70" height="80"/>
-          <g class="cSlide"><use href="#file" x="270" y="85" width="34" height="43" fill="#C8641E"/><circle cx="304" cy="86" r="12" fill="#2E8B57"/><path d="M304 80v12M298 86h12" stroke="#fff" stroke-width="3"/></g>
-          <text x="400" y="215" class="big">Додавання файлів до архіву</text>
-        </g>
-        <!-- 4 SFX -->
-        <g class="beat8" style="--i:3">
-          <g class="cShake"><use href="#arc" x="365" y="70" width="70" height="80"/><rect x="368" y="125" width="64" height="26" rx="6" fill="#C0392B"/><text x="400" y="144" class="lblm" style="fill:#fff">exe</text></g>
-          <g class="cBurst" style="--x:-110px;--y:-30px"><use href="#file" x="383" y="80" width="34" height="43" fill="#1F66C1"/></g>
-          <g class="cBurst" style="--x:0px;--y:-62px"><use href="#file" x="383" y="80" width="34" height="43" fill="#C8641E"/></g>
-          <g class="cBurst" style="--x:110px;--y:-30px"><use href="#file" x="383" y="80" width="34" height="43" fill="#2E8B57"/></g>
-          <text x="400" y="215" class="big">Архів, що саморозпаковується</text>
-        </g>
-        <!-- 5 розподілений -->
-        <g class="beat8" style="--i:4">
-          <use href="#flash" x="225" y="140" width="90" height="40"/><use href="#flash" x="485" y="140" width="90" height="40"/>
-          <g class="cSplitL"><rect x="362" y="50" width="38" height="80" rx="6" fill="#F2B705" stroke="#B8860B" stroke-width="3"/><text x="381" y="96" class="lblm" style="fill:#5B4500">1</text></g>
-          <g class="cSplitR"><rect x="400" y="50" width="38" height="80" rx="6" fill="#F2B705" stroke="#B8860B" stroke-width="3"/><text x="419" y="96" class="lblm" style="fill:#5B4500">2</text></g>
-          <text x="400" y="215" class="big">Розподілений архів на кількох носіях</text>
-        </g>
-        <!-- 6 тестування -->
-        <g class="beat8" style="--i:5">
-          <use href="#arc" x="365" y="60" width="70" height="80"/>
-          <g class="cScan"><circle cx="400" cy="95" r="26" fill="rgba(226,237,251,.55)" stroke="#1F66C1" stroke-width="6"/><path d="M419 114l22 22" stroke="#1F66C1" stroke-width="9" stroke-linecap="round"/></g>
-          <path class="cCheck" d="M448 140l14 14 28-32" fill="none" stroke="#2E8B57" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-          <text x="400" y="215" class="big">Тестування цілісності архіву</text>
-        </g>
-        <!-- 7 відновлення -->
-        <g class="beat8" style="--i:6">
-          <use href="#arc" x="365" y="60" width="70" height="80"/>
-          <path class="cCrack" d="M372 78l14 10-8 12 16 8-6 14 14 8" fill="none" stroke="#C0392B" stroke-width="5" stroke-linejoin="round"/>
-          <g class="cPatch"><rect x="360" y="88" width="80" height="26" rx="8" fill="#F4D3B0" stroke="#C8641E" stroke-width="2"/><circle cx="388" cy="101" r="2.5" fill="#C8641E"/><circle cx="400" cy="101" r="2.5" fill="#C8641E"/><circle cx="412" cy="101" r="2.5" fill="#C8641E"/></g>
-          <text x="400" y="215" class="big">Відновлення пошкодженого архіву</text>
-        </g>
-        <!-- 8 захист -->
-        <g class="beat8" style="--i:7">
-          <use href="#arc" x="365" y="60" width="70" height="80"/>
-          <g class="cLock"><path class="cShackle" d="M386 112v-14a14 14 0 0 1 28 0v14" fill="none" stroke="#4F6357" stroke-width="7"/><rect x="376" y="110" width="48" height="38" rx="7" fill="#1E5E3A"/><circle cx="400" cy="127" r="5" fill="#F2B705"/></g>
-          <text x="400" y="215" class="big">Захист архіву паролем</text>
-        </g>
-      </svg>
+    <p class="hint">Обери функцію. Анімація покаже, що натиснути, а кроки під нею підсвічуються по черзі.</p>
+    <div class="subtabs">
+      <button class="on" data-sub="f1">Створення</button>
+      <button data-sub="f2">Розпаковування</button>
+      <button data-sub="f3">Додавання</button>
+      <button data-sub="f4">Саморозпакування</button>
+      <button data-sub="f5">Частини</button>
+      <button data-sub="f6">Тестування</button>
+      <button data-sub="f7">Відновлення</button>
+      <button data-sub="f8">Пароль</button>
     </div>
-    <div class="how"><b>Як це працює</b>Архіватор не лише стискає файли. Він може додавати файли до готового архіву, ділити великий архів на частини для кількох флешок, перевіряти, чи архів не пошкоджений, відновлювати його та ставити пароль, щоб ніхто сторонній не відкрив.</div>
+
+    <div class="sub on" id="f1"><div class="unit">
+      <div class="scene" data-d="12" data-final=".9"><svg viewBox="0 0 800 300" data-build="create" aria-label="Анімація: створення архіву"></svg></div>
+      <h3 class="dohead">Створення нового архіву: що натиснути</h3>
+      <ol class="do">
+        <li data-hi="0-.12">Виділи файли або папку, які треба заархівувати.</li>
+        <li data-hi=".12-.25">Клацни правою кнопкою миші й наведи на пункт <span class="k">7-Zip</span>.</li>
+        <li data-hi=".25-.37">Обери <span class="k">Додати до архіву...</span></li>
+        <li data-hi=".37-.7">У вікні обери <span class="k">Формат архіву</span> (7z або zip) і натисни <span class="k">OK</span>.</li>
+        <li data-hi=".7-1">Поруч з'явиться готовий архів.</li>
+      </ol>
+      <div class="how"><b>Як це працює</b>Пункт «Додати до «Мої_файли.7z»» у тому самому меню створює архів одразу, без вікна налаштувань. Формат zip відкриває будь-який комп'ютер з Windows, а 7z зазвичай стискає сильніше. Без 7-Zip архів zip можна створити й у Провіднику: правою кнопкою миші, пункт «Стиснути до ZIP-файлу».</div>
+    </div></div>
+
+    <div class="sub" id="f2"><div class="unit">
+      <div class="scene" data-d="11" data-final=".9"><svg viewBox="0 0 800 300" data-build="unpack" aria-label="Анімація: розпаковування архіву"></svg></div>
+      <h3 class="dohead">Розпаковування файлів: що натиснути</h3>
+      <ol class="do">
+        <li data-hi="0-.17">Клацни правою кнопкою миші на архіві.</li>
+        <li data-hi=".17-.27">Наведи на пункт <span class="k">7-Zip</span>.</li>
+        <li data-hi=".27-.42">Обери <span class="k">Видобути в «Мої_файли\»</span></li>
+        <li data-hi=".42-1">Поруч з'явиться папка з файлами, а архів залишиться.</li>
+      </ol>
+      <div class="how"><b>Як це працює</b>«Видобути тут» - файли з'являться в тій самій папці, де лежить архів. «Видобути в «назва\»» - у новій окремій папці, так файли не перемішаються з іншими. «Видобути файли...» відкриває вікно, де місце можна обрати самому. Сам архів після розпаковування не зникає.</div>
+    </div></div>
+
+    <div class="sub" id="f3"><div class="unit">
+      <div class="scene" data-d="12" data-final=".9"><svg viewBox="0 0 800 300" data-build="add" aria-label="Анімація: додавання файлу до архіву"></svg></div>
+      <h3 class="dohead">Додавання файлів до архіву: що натиснути</h3>
+      <ol class="do">
+        <li data-hi="0-.1">Відкрий архів у 7-Zip подвійним клацанням.</li>
+        <li data-hi=".1-.42">Перетягни файл мишею у вікно архіву (або натисни <span class="k">Додати</span> й обери файл).</li>
+        <li data-hi=".42-.6">Підтверди: <span class="k">Так</span>.</li>
+        <li data-hi=".6-1">Файл стиснувся й з'явився в архіві.</li>
+      </ol>
+      <div class="how"><b>Як це працює</b>Створювати архів заново не потрібно: новий файл дописується в той самий архів. Так само можна прибрати файл з архіву кнопкою «Видалити», а решта файлів залишиться.</div>
+    </div></div>
+
+    <div class="sub" id="f4"><div class="unit">
+      <div class="scene" data-d="12" data-final=".9"><svg viewBox="0 0 800 300" data-build="sfx" aria-label="Анімація: створення архіву, що саморозпаковується"></svg></div>
+      <h3 class="dohead">Архів, що саморозпаковується: що натиснути</h3>
+      <ol class="do">
+        <li data-hi="0-.25">Клацни правою кнопкою миші на папці, далі <span class="k">7-Zip</span> і <span class="k">Додати до архіву...</span></li>
+        <li data-hi=".25-.42">Постав галочку <span class="k">Створити SFX архів</span>.</li>
+        <li data-hi=".42-.55">Розширення в назві архіву зміниться на <b>.exe</b>.</li>
+        <li data-hi=".55-.68">Натисни <span class="k">OK</span>.</li>
+        <li data-hi=".68-1">Готово: такий архів відкривається без архіватора.</li>
+      </ol>
+      <div class="how"><b>Як це працює</b>До архіву приєднується маленька програма-розпаковувач. Тому файл має розширення exe і запускається подвійним клацанням, як звичайна програма. Галочка працює лише для формату 7z. Деякі поштові сервіси не пропускають файли exe, бо так інколи поширюються віруси.</div>
+    </div></div>
+
+    <div class="sub" id="f5"><div class="unit">
+      <div class="scene" data-d="13" data-final=".9"><svg viewBox="0 0 800 300" data-build="vol" aria-label="Анімація: архів ділиться на частини"></svg></div>
+      <h3 class="dohead">Розподілений архів: що натиснути</h3>
+      <ol class="do">
+        <li data-hi="0-.18">Клацни правою кнопкою миші на файлі, далі <span class="k">7-Zip</span> і <span class="k">Додати до архіву...</span></li>
+        <li data-hi=".18-.4">У полі <span class="k">Розбити на томи, розмір</span> впиши розмір однієї частини, наприклад <b>100M</b> (100 МБ).</li>
+        <li data-hi=".4-.52">Натисни <span class="k">OK</span>.</li>
+        <li data-hi=".52-.8">Замість одного великого архіву з'являться частини: <b>.7z.001</b>, <b>.7z.002</b>, <b>.7z.003</b>.</li>
+        <li data-hi=".8-1">Щоб розпакувати, збери всі частини в одну папку й відкрий файл <b>.001</b>.</li>
+      </ol>
+      <div class="how"><b>Як це працює</b>Так великий файл можна перенести на кількох флешках або надіслати поштою частинами, якщо пошта не приймає великих файлів. Без хоча б однієї частини архів не розпакується. Відео майже не стискається, тому разом частини важать стільки ж, скільки сам файл.</div>
+    </div></div>
+
+    <div class="sub" id="f6"><div class="unit">
+      <div class="scene" data-d="10" data-final=".9"><svg viewBox="0 0 800 300" data-build="test" aria-label="Анімація: тестування архіву"></svg></div>
+      <h3 class="dohead">Тестування цілісності архіву: що натиснути</h3>
+      <ol class="do">
+        <li data-hi="0-.27">Клацни правою кнопкою миші на архіві й наведи на <span class="k">7-Zip</span>.</li>
+        <li data-hi=".27-.36">Обери <span class="k">Тестувати архів</span>.</li>
+        <li data-hi=".36-.62">Архіватор по черзі перевіряє кожен файл в архіві.</li>
+        <li data-hi=".62-1">Повідомлення <b>Помилок немає</b>: архів цілий.</li>
+      </ol>
+      <div class="how"><b>Як це працює</b>Тестування перевіряє, чи архів не пошкодився, наприклад після копіювання на флешку чи завантаження з інтернету. Файли при цьому нікуди не розпаковуються. Якщо архів пошкоджений, з'явиться повідомлення про помилку. У вікні 7-Zip для цього є кнопка «Тестувати».</div>
+    </div></div>
+
+    <div class="sub" id="f7"><div class="unit">
+      <div class="scene" data-d="12" data-final=".9"><svg viewBox="0 0 800 300" data-build="repair" aria-label="Анімація: відновлення пошкодженого архіву"></svg></div>
+      <h3 class="dohead">Відновлення пошкодженого архіву: що натиснути</h3>
+      <ol class="do">
+        <li data-hi="0-.25">Відкрий пошкоджений архів у програмі <b>WinRAR</b>.</li>
+        <li data-hi=".25-.38">Натисни кнопку <span class="k">Відновити</span>.</li>
+        <li data-hi=".38-.58">Програма відновлює ту частину даних, яку можна врятувати.</li>
+        <li data-hi=".58-1">Поруч з'являється відновлений архів.</li>
+      </ol>
+      <div class="how"><b>Як це працює</b>У 7-Zip такої функції немає, вона є у WinRAR. Відновлення спрацює набагато краще, якщо під час створення архіву додати до нього інформацію для відновлення (окрема галочка у вікні WinRAR). Сильно пошкоджений архів повністю відновити вдається не завжди.</div>
+    </div></div>
+
+    <div class="sub" id="f8"><div class="unit">
+      <div class="scene" data-d="13" data-final=".9"><svg viewBox="0 0 800 300" data-build="pass" aria-label="Анімація: захист архіву паролем"></svg></div>
+      <h3 class="dohead">Захист архіву паролем: що натиснути</h3>
+      <ol class="do">
+        <li data-hi="0-.15">Клацни правою кнопкою миші, далі <span class="k">7-Zip</span> і <span class="k">Додати до архіву...</span></li>
+        <li data-hi=".15-.32">У розділі <span class="k">Шифрування</span> введи пароль.</li>
+        <li data-hi=".32-.45">Введи пароль ще раз, щоб не помилитися.</li>
+        <li data-hi=".45-.58">Натисни <span class="k">OK</span>.</li>
+        <li data-hi=".58-1">Тепер архів відкривається лише після введення пароля.</li>
+      </ol>
+      <div class="how"><b>Як це працює</b>Без пароля вміст архіву не відкрити й не змінити. Якщо забути пароль, відновити його не вийде, тому його треба запам'ятати або записати. У форматі 7z можна ще й сховати назви файлів: галочка «Шифрувати імена файлів».</div>
+    </div></div>
+
     <div class="theory">
       <p class="lead">До базових функцій, які виконують більшість сучасних архіваторів, належать:</p>
       <ul class="lines">
@@ -543,7 +631,7 @@
           <rect x="330" y="30" width="300" height="180" rx="12" fill="#17261D"/>
           <rect x="342" y="42" width="276" height="156" rx="6" fill="#E2EFE6"/>
           <path d="M300 222h360l-24 18H324z" fill="#4F6357"/>
-          <text x="480" y="258" class="lbl" style="fill:#4F6357">Комп'ютер Тараса: архіватора немає</text>
+          <text x="480" y="258" class="lbl" style="fill:#4F6357">Комп'ютер без архіватора</text>
           <g class="fIn1"><use href="#arc" x="440" y="70" width="70" height="80"/><text x="475" y="176" class="lblm" style="fill:#5B4500">Фото.7z</text></g>
           <g class="fQ"><circle cx="560" cy="72" r="26" fill="#C0392B"/><text x="560" y="84" class="big" style="fill:#fff">?</text></g>
           <g class="fIn2"><use href="#arc" x="440" y="70" width="70" height="80"/><rect x="443" y="124" width="64" height="24" rx="6" fill="#C0392B"/><text x="475" y="141" class="lblm" style="fill:#fff">exe</text><text x="475" y="176" class="lblm" style="fill:#5B4500">Фото.exe</text></g>
@@ -556,8 +644,10 @@
           <text x="150" y="110" class="lbl" style="fill:#4F6357" data-steps="0:Надсилаємо Фото.7z|0.5:Надсилаємо Фото.exe"></text>
         </svg>
       </div>
-      <p class="subs" data-steps="0:Тарас отримав звичайний архів Фото.7z.|0.2:Windows не знає, чим відкрити файл .7z.|0.5:Надсилаємо архів, що саморозпаковується: Фото.exe.|0.68:Тарас запускає файл, і фото розпаковуються самі."></p>
+      <p class="subs" data-steps="0:Надсилаємо звичайний архів Фото.7z.|0.2:На комп'ютері без архіватора файл .7z не відкривається.|0.5:Надсилаємо архів, що саморозпаковується: Фото.exe.|0.68:Подвійне клацання, і файли розпаковуються самі."></p>
       <div class="how"><b>Як це працює</b>Звичайний архів відкриється лише там, де є архіватор. Архів, що саморозпаковується, має розширення exe: до архіву приєднано маленьку програму, тому він розпаковує файли сам, як тільки його запустити.</div>
+      <h2 style="margin-top:30px">Як створити архів, що саморозпаковується</h2>
+      <div class="unit" data-clone="f4"></div>
       <div class="theory">
         <p>У тих випадках, коли архівація виконується для передавання пакета документів споживачеві, слід передбачити наявність у нього програмного засобу, необхідного для розпаковування вихідних даних з архіву.</p>
         <div class="def">У разі, якщо користувач не має необхідної програми-архіватора, на основі звичайного архіву можна створити <dfn>архів, що саморозпаковується</dfn>, шляхом приєднання невеликого програмного модуля.</div>
@@ -569,13 +659,17 @@
   <!-- ===== 5. Методи стиснення ===== -->
   <section id="t4">
     <h2>У чому полягають основні методи стиснення даних?</h2>
-    <div class="scene" style="--d:12s" data-d="12" aria-label="Анімація: повтори в тексті замінюються коротким позначенням">
+    <div class="unit">
+    <div class="scene" data-d="16" data-final=".85" aria-label="Анімація: повтори в тексті замінюються коротким позначенням">
+      <div class="dict" id="rdict"></div>
       <div class="rtext" id="rtext"></div>
       <div class="lenbar"><span>Було символів</span><div class="bar"></div><b id="lenBefore"></b></div>
-      <div class="lenbar"><span>Стало символів</span><div class="bar now" id="lenNow"></div><b data-steps="" id="lenAfter"></b></div>
+      <div class="lenbar"><span>Стало символів</span><div class="bar now" id="lenNow"></div><b id="lenAfter"></b></div>
     </div>
     <p class="subs" id="rSubs"></p>
-    <div class="how"><b>Як це працює</b>У тексті часто повторюються ті самі слова й сполучення букв. Якщо замінити повтор коротким позначенням і запам'ятати правило заміни, текст стане коротшим. Архіватори роблять так само, тільки шукають повтори автоматично.</div>
+    </div>
+    <div class="how"><b>Як це працює</b>У тексті часто повторюються ті самі слова. Кожне таке слово замінюємо коротким кодом і записуємо правило заміни в словник. Текст стає коротшим, а за словником його можна точно відновити. Архіватори роблять так само, тільки шукають повтори автоматично.</div>
+    <div class="how" style="background:var(--sun-soft)"><b>Чому саме «чц»?</b>Для коду беруть таке сполучення букв, якого немає в жодному українському слові: «чц», «фй», «пщ», «жщ». Тоді під час розшифрування не буде плутанини: кожне «чц» точно означає «комп'ютер». Замінюємо лише незмінну частину слова, а закінчення залишаємо: чц<b style="display:inline">а</b> = комп'ютер<b style="display:inline">а</b>, чц<b style="display:inline">на</b> = комп'ютер<b style="display:inline">на</b>. Найбільше економить заміна довгих слів, які трапляються часто.</div>
     <div class="theory">
       <div class="def">Характерною особливістю більшості форматів даних, з якими традиційно працює користувач, є певна <dfn>надмірність</dfn>. Ступінь надмірності залежить від типу даних.</div>
       <p>Наприклад, у відеофайлів вона, як правило, в кілька разів менша, ніж у графічних, а в графічних у кілька разів менша, ніж у текстових. Крім того, ступінь надмірності даних залежить від прийнятої системи кодування.</p>
@@ -585,6 +679,19 @@
         <div class="rrow"><span>🎬 відео</span><div class="rbar" style="width:11%"></div></div>
       </div>
       <p class="hint" style="margin-top:6px">Довжина смуги показує, наскільки більша надмірність (не точні числа).</p>
+      <h3 style="margin-top:20px">Наскільки стискаються різні файли</h3>
+      <div class="scene" style="--d:10s" data-d="10" data-final=".8" aria-label="Анімація: файли різних типів стискаються по-різному">
+        <div class="ctype">
+          <div class="crow"><span>📄 Текст TXT</span><div class="cbar"><i style="--k:.25"></i></div><b data-steps="0:1000 КБ|0.42:250 КБ, −75%"></b></div>
+          <div class="crow"><span>🎨 Малюнок BMP</span><div class="cbar"><i style="--k:.15"></i></div><b data-steps="0:1000 КБ|0.42:150 КБ, −85%"></b></div>
+          <div class="crow"><span>📝 Документ DOCX</span><div class="cbar"><i style="--k:.9"></i></div><b data-steps="0:1000 КБ|0.42:900 КБ, −10%"></b></div>
+          <div class="crow"><span>🖼️ Фото JPG</span><div class="cbar"><i style="--k:.98"></i></div><b data-steps="0:1000 КБ|0.42:980 КБ, −2%"></b></div>
+          <div class="crow"><span>🎵 Музика MP3</span><div class="cbar"><i style="--k:.99"></i></div><b data-steps="0:1000 КБ|0.42:990 КБ, −1%"></b></div>
+          <div class="crow"><span>🎬 Відео MP4</span><div class="cbar"><i style="--k:.99"></i></div><b data-steps="0:1000 КБ|0.42:990 КБ, −1%"></b></div>
+        </div>
+      </div>
+      <p class="subs" data-steps="0:Кожен файл до стиснення займає 1000 КБ.|0.42:Текст і малюнок BMP зменшуються в 4-7 разів, а фото, музика й відео - майже ні."></p>
+      <div class="how"><b>Як це працює</b>Файли JPG, MP3 і MP4 уже стиснуті своїм способом, тому архіватор майже не може їх зменшити. Документ DOCX усередині теж уже є zip-архівом. Найкраще стискаються простий текст і малюнки BMP, у яких багато повторів. Числа приблизні: точний результат залежить від вмісту файлу.</div>
       <p style="margin-top:14px">Для зменшення розмірів даних використовують стиснення даних за спеціальними алгоритмами (методами) стиснення.</p>
       <div class="facts" style="--n:3">
         <div><b>Перекодування</b><span>Алгоритм Д. Хаффмана та алгоритм Шеннона-Фано: символи, що частіше трапляються, кодуються меншою кількістю символів, а рідші - більшою. <a href="#" data-go="t5">Подивитися</a></span></div>
@@ -598,20 +705,13 @@
   <!-- ===== 6. Хаффман ===== -->
   <section id="t5">
     <h2>Алгоритм Хаффмана</h2>
-    <div class="scene" style="--d:14s" data-d="14" aria-label="Анімація: частим літерам дають коротші коди">
-      <svg viewBox="0 0 800 260">
-        <g id="hRows"></g>
-        <line x1="520" y1="232" x2="780" y2="232" stroke="#C9DDD0" stroke-width="2"/>
-        <rect class="hCol" x="545" y="32" width="90" height="200" rx="6" fill="#4F6357"/>
-        <rect class="hCol b" x="665" y="64.5" width="90" height="167.5" rx="6" fill="#2E8B57"/>
-        <text class="hT1" x="590" y="22" class="lblm" text-anchor="middle" style="font:700 20px Consolas,monospace;fill:#4F6357">111</text>
-        <text class="hT2" x="710" y="54" text-anchor="middle" style="font:700 20px Consolas,monospace;fill:#1E5E3A">93</text>
-        <text x="590" y="254" class="lbl">по 3 біти</text>
-        <text x="710" y="254" class="lbl">Хаффман</text>
-      </svg>
+    <div class="unit">
+    <div class="scene" data-d="18" data-final=".9" aria-label="Анімація: частим літерам дають коротші коди, і текст займає менше бітів">
+      <svg viewBox="0 0 800 350" data-build="huff"></svg>
     </div>
-    <p class="subs" data-steps="0:Рахуємо, скільки разів трапляється кожна літера.|0.24:Частим літерам дають короткі коди, рідким - довші.|0.48:Якщо кожна літера займає 3 біти, весь текст - 111 бітів.|0.66:За кодами Хаффмана - лише 93 біти. Економія 18 бітів."></p>
-    <div class="how"><b>Як це працює</b>Звичайно кожна літера займає однакову кількість бітів. Алгоритм Хаффмана рахує, як часто трапляється кожна літера, і частим дає короткі коди, а рідким - довші. Тому весь текст займає менше бітів.</div>
+    <p class="subs" data-steps="0:У тексті 37 літер. Рахуємо, скільки разів трапляється кожна.|0.14:Звичайно кожна літера має код однакової довжини: 3 біти.|0.24:Хаффман дає найчастішим літерам A і B коротші коди: 2 біти.|0.44:Записуємо весь текст звичайним кодом: стрічка зі 111 бітів.|0.58:Той самий текст кодами Хаффмана: лише 93 біти.|0.72:Стрічка коротша на 18 бітів, бо часті літери тепер займають менше місця."></p>
+    </div>
+    <div class="how"><b>Як це працює</b>Так само влаштована азбука Морзе: найчастіша літера E позначається однією крапкою, а рідкісні - довгими сигналами. Алгоритм Хаффмана рахує, як часто трапляється кожна літера, і частим дає короткі коди, а рідким - довші. Коротких кодів мало, тому їх отримують найчастіші літери. Разом з архівом зберігається таблиця кодів, щоб текст можна було розшифрувати.</div>
     <div class="theory">
       <p>Алгоритм Д. Хаффмана та алгоритм Шеннона-Фано передбачають перекодування даних. Символи, що частіше трапляються в повідомленні, перекодовуються меншою кількістю символів, а які рідше - більшою. У стиснутому таким способом файлі має міститися таблиця кодування і додаткові службові відомості.</p>
       <p>Нехай задано текст, в якому літера A входить 10 разів, B - 8 разів, C - 6 разів, D - 5 разів, E і F - по 4 рази. Тоді один із можливих варіантів кодування за алгоритмом Хаффмана наведено в таблиці.</p>
@@ -624,7 +724,7 @@
       <div class="qa">
         <h3>Скільки бітів займе весь текст із прикладу?</h3>
         <button class="btn" data-ans="ans51">Показати відповідь</button>
-        <div class="ans" id="ans51" hidden>Якщо кожну з 6 літер кодувати однаково трьома бітами: 37 літер · 3 = 111 бітів. За кодами Хаффмана: 10·2 + 8·2 + 6·3 + 5·3 + 4·3 + 4·3 = 93 біти. Економія - 18 бітів.</div>
+        <div class="ans" id="ans51" hidden>Якщо кожну з 6 літер кодувати однаково трьома бітами: 37 літер × 3 = 111 бітів. За кодами Хаффмана: 10 × 2 + 8 × 2 + 6 × 3 + 5 × 3 + 4 × 3 + 4 × 3 = 93 біти. Економія - 18 бітів.</div>
       </div>
     </div>
   </section>
@@ -632,20 +732,27 @@
   <!-- ===== 7. RLE ===== -->
   <section id="t6">
     <h2>Метод RLE</h2>
-    <div class="scene" style="--d:14s" data-d="14" aria-label="Анімація: рядок пікселів кодується методом RLE">
+    <div class="scene" style="--d:12s" data-d="12" aria-label="Анімація: рядок пікселів кодується методом RLE">
       <svg viewBox="0 0 800 260">
         <g id="gRow1"></g>
-        <rect class="gPtr" x="94" y="26" width="36" height="52" rx="6" fill="none" stroke="#F2B705" stroke-width="6"/>
-        <text class="gC1" x="238" y="116" class="big" style="font:700 30px Consolas,monospace;fill:#1E5E3A;text-anchor:middle">Б8</text>
-        <text class="gC2" x="436" y="116" style="font:700 30px Consolas,monospace;fill:#1E5E3A;text-anchor:middle">Ч3</text>
-        <text class="gC3" x="598" y="116" style="font:700 30px Consolas,monospace;fill:#1E5E3A;text-anchor:middle">Б6</text>
-        <text class="gSum" x="400" y="148" class="lbl" style="font:600 17px 'Segoe UI';text-anchor:middle;fill:#1E5E3A">17 символів стали 6</text>
+        <rect class="gPtr" x="202" y="26" width="36" height="52" rx="6" fill="none" stroke="#F2B705" stroke-width="6"/>
+        <text class="gC1" x="346" y="116" style="font:700 30px Consolas,monospace;fill:#1E5E3A;text-anchor:middle">Б8</text>
+        <text class="gC2" x="544" y="116" style="font:700 30px Consolas,monospace;fill:#1E5E3A;text-anchor:middle">Ч3</text>
+        <text class="gSum" x="400" y="150" style="font:600 17px 'Segoe UI';text-anchor:middle;fill:#1E5E3A">11 символів стали 4</text>
         <g class="gRow2" id="gRow2"></g>
-        <text class="gC4" x="400" y="246" style="font:700 22px Consolas,monospace;fill:#C0392B;text-anchor:middle">Б1Ч1Б1Ч1Б1Ч1Б1Ч1   8 символів стали 16</text>
+        <text class="gC4" x="400" y="246" style="font:700 20px Consolas,monospace;fill:#C0392B;text-anchor:middle">Ч1Б1Ч1Б1Ч1Б1Ч1Б1Ч1Б1   10 символів стали 20</text>
       </svg>
     </div>
-    <p class="subs" data-steps="0:Йдемо рядком пікселів зліва направо: Б - білий, Ч - чорний.|0.1:8 білих поспіль записуємо як Б8.|0.3:Далі 3 чорних - Ч3, потім 6 білих - Б6.|0.58:Було 17 символів, стало 6.|0.66:Якщо кольори постійно чергуються, код стає довшим: 8 символів стали 16."></p>
+    <p class="subs" data-steps="0:Йдемо рядком пікселів зліва направо: Б - білий, Ч - чорний.|0.1:8 білих поспіль записуємо як Б8.|0.32:Далі 3 чорних - Ч3.|0.58:Було 11 символів, стало 4.|0.66:Якщо кольори постійно чергуються, код стає довшим: 10 символів стали 20."></p>
     <div class="how"><b>Як це працює</b>RLE рахує, скільки однакових пікселів іде поспіль, і записує колір та кількість. Чим довші однакові ділянки, тим сильніше стиснення: тому RLE добре працює для простих малюнків. Якщо кольори постійно чергуються, код виходить довшим за оригінал.</div>
+    <h2 style="margin-top:30px">Цілий малюнок 12 × 12</h2>
+    <div class="unit">
+    <div class="scene" data-d="16" data-final=".9" aria-label="Анімація: малюнок сердечка кодується методом RLE рядок за рядком">
+      <svg viewBox="0 0 800 420" data-build="heart"></svg>
+    </div>
+    <p class="subs" data-steps="0:Малюнок 12 × 12 - це 144 клітинки. Кодуємо його рядок за рядком.|0.05:Кожен рядок записуємо так само: колір і скільки клітинок поспіль.|0.66:Разом виходить 70 символів замість 144: майже вдвічі менше."></p>
+    </div>
+    <div class="how"><b>Як це працює</b>Порожні рядки стискаються найсильніше: 12 білих клітинок - це лише Б12. Рядки, де кольори змінюються частіше, дають довший код. Тому RLE найкраще працює для малюнків з великими однотонними ділянками: схем, іконок, піктограм. Для фотографій, де майже кожна точка має свій колір, він не підходить.</div>
     <div class="theory">
       <div class="def">Алгоритм <dfn>RLE</dfn> (англ. Run-Length Encoding - кодування повторів або довжин серій) використовується частіше для кодування графічних даних. Цей метод передбачає заміну послідовності однотипних даних її скороченим описом.</div>
     </div>
@@ -659,26 +766,253 @@ const NS = 'http://www.w3.org/2000/svg';
 function el(tag, attrs, parent, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- сцени: час і підписи ---------- */
+/* ---------- деталі для SVG-сцен ---------- */
+const ON = o => o ? ` data-on="${o}"` : '';
+const T = (x, y, t, c = 'ui', a = '') => `<text x="${x}" y="${y}" class="${c}" ${a}>${t}</text>`;
+const MID = 'text-anchor="middle"';
+function win(x, y, w, h, title, on, inner) {
+  return `<g${ON(on)}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="#9FB0A5" stroke-width="2"/>`
+    + `<rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="28" rx="7" fill="#EDF2EF"/>${T(x + 14, y + 20, title, 'uis')}${inner}</g>`;
+}
+function menu(x, y, w, items, on, hi, hiOn) {
+  let s = `<g${ON(on)}><rect x="${x}" y="${y}" width="${w}" height="${items.length * 30 + 8}" rx="6" fill="#fff" stroke="#9FB0A5" stroke-width="2"/>`;
+  if (hi != null) s += `<rect${ON(hiOn)} x="${x + 4}" y="${y + 4 + hi * 30}" width="${w - 8}" height="30" rx="4" fill="#E3F3EA"/>`;
+  items.forEach((t, i) => s += T(x + 16, y + 24 + i * 30, t, i === hi ? 'uib' : 'ui'));
+  return s + '</g>';
+}
+const CTX = ['Відкрити', '7-Zip  ▸', 'Копіювати', 'Властивості'];
+const field = (x, y, label, vx, vw, val) => T(x, y, label) + `<rect x="${vx}" y="${y - 17}" width="${vw}" height="25" rx="4" fill="#fff" stroke="#B8C4BC"/>` + (val != null ? T(vx + 8, y, val) : '');
+const btn = (x, y, w, label, hiOn) => (hiOn ? `<rect${ON(hiOn)} x="${x - 3}" y="${y - 3}" width="${w + 6}" height="36" rx="7" fill="#F2B705"/>` : '')
+  + `<rect x="${x}" y="${y}" width="${w}" height="30" rx="5" fill="#F4F7F5" stroke="#9FB0A5"/>` + T(x + w / 2, y + 20, label, 'ui', MID);
+const check = (x, y, label, on) => `<rect x="${x}" y="${y - 14}" width="18" height="18" rx="3" fill="#fff" stroke="#4F6357" stroke-width="2"/>`
+  + `<path${ON(on)} d="M${x + 3} ${y - 5}l4 5 8-11" fill="none" stroke="#1E5E3A" stroke-width="3"/>` + T(x + 28, y, label);
+const cur = (path, on = '0.02-0.97') => `<g data-path="${path}"${ON(on)}><use href="#cur" width="22" height="31"/></g>`;
+const ring = (cx, cy, on) => `<circle class="ring"${ON(on)} cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#F2B705" stroke-width="4"/>`;
+const fileI = (x, y, w, col, label) => `<use href="#file" x="${x}" y="${y}" width="${w}" height="${w * 1.27}" fill="${col}"/>` + (label ? T(x + w / 2, y + w * 1.27 + 16, label, 'uis', MID) : '');
+function arcI(x, y, w, label, badge) {
+  const h = w * 80 / 70;
+  return `<use href="#arc" x="${x}" y="${y}" width="${w}" height="${h}"/>`
+    + (badge ? `<rect x="${x + 3}" y="${y + h - 28}" width="${w - 6}" height="24" rx="5" fill="#C0392B"/>` + T(x + w / 2, y + h - 11, badge, 'uib', MID + ' style="fill:#fff"') : '')
+    + (label ? T(x + w / 2, y + h + 18, label, 'uib', MID) : '');
+}
+const folder = (x, y) => `<path d="M${x} ${y + 12}h50l12 12h88v86h-150z" fill="#F2B705" stroke="#B8860B" stroke-width="2"/>`;
+const pop = (on, inner) => `<g class="pop" data-on="${on}">${inner}</g>`;
+
+const BUILD = {
+  create: () =>
+    `<rect data-on="0.06-0.5" x="25" y="45" width="220" height="100" rx="6" fill="#D6E6FA"/>`
+    + fileI(40, 55, 36, '#1F66C1', 'Твір.docx') + fileI(115, 55, 36, '#C8641E', 'Фото.jpg') + fileI(190, 55, 36, '#2E8B57', 'Малюнок.bmp')
+    + pop('0.7-0.97', arcI(650, 70, 64, 'Мої_файли.7z'))
+    + menu(150, 100, 170, CTX, '0.14-0.37', 1, '0.19-0.37')
+    + menu(320, 130, 270, ['Додати до архіву...', 'Додати до «Мої_файли.7z»', 'Додати до «Мої_файли.zip»'], '0.22-0.37', 0, '0.27-0.37')
+    + win(250, 18, 400, 262, 'Додати до архіву', '0.37-0.7',
+      field(266, 78, 'Архів:', 400, 235, 'Мої_файли.7z')
+      + `<rect data-on="0.45-0.58" x="397" y="98" width="116" height="31" rx="6" fill="none" stroke="#F2B705" stroke-width="3"/>`
+      + field(266, 118, 'Формат архіву:', 400, 110, '7z  ▾') + field(266, 158, 'Рівень стиснення:', 400, 160, 'Нормальний  ▾')
+      + field(266, 198, 'Метод стиснення:', 400, 160, 'LZMA2  ▾') + btn(450, 232, 80, 'OK', '0.58-0.7') + btn(540, 232, 95, 'Скасувати'))
+    + ring(138, 92, '0.11-0.2') + ring(420, 149, '0.33-0.4') + ring(455, 110, '0.48-0.55') + ring(490, 247, '0.62-0.69')
+    + cur('0:420,290|0.08:138,92|0.14:138,92|0.2:220,149|0.24:330,149|0.3:420,149|0.37:420,149|0.46:455,112|0.55:455,112|0.6:490,248|0.7:490,248|0.78:720,285|1:720,285'),
+
+  unpack: () =>
+    arcI(60, 50, 60, 'Мої_файли.7z')
+    + pop('0.42-0.97', folder(600, 60) + T(675, 192, 'Мої_файли', 'uib', MID))
+    + pop('0.5-0.97', fileI(615, 98, 28, '#1F66C1')) + pop('0.55-0.97', fileI(655, 98, 28, '#C8641E')) + pop('0.6-0.97', fileI(695, 98, 28, '#2E8B57'))
+    + menu(110, 100, 170, CTX, '0.12-0.42', 1, '0.17-0.42')
+    + menu(280, 130, 290, ['Відкрити архів', 'Видобути файли...', 'Видобути тут', 'Видобути в «Мої_файли\\»'], '0.2-0.42', 3, '0.27-0.42')
+    + ring(95, 90, '0.1-0.18') + ring(420, 239, '0.37-0.44')
+    + cur('0:300,290|0.08:95,90|0.17:95,90|0.22:180,149|0.26:300,149|0.33:420,239|0.44:420,239|0.55:540,285|1:540,285'),
+
+  add: () =>
+    win(280, 15, 490, 270, '7-Zip: Мої_файли.7z', '',
+      btn(296, 52, 80, 'Додати') + btn(386, 52, 90, 'Видобути') + btn(486, 52, 95, 'Тестувати') + btn(591, 52, 90, 'Видалити')
+      + `<line x1="281" y1="96" x2="769" y2="96" stroke="#C9DDD0"/>` + T(300, 120, "Ім'я", 'uib') + T(600, 120, 'Розмір', 'uib')
+      + T(300, 150, '📄 Твір.docx') + T(600, 150, '35 КБ') + T(300, 180, '🖼️ Фото.jpg') + T(600, 180, '296 КБ')
+      + pop('0.62-0.97', `<rect x="290" y="192" width="470" height="26" rx="4" fill="#D6E6FA"/>` + T(300, 210, '📝 Нотатки.txt') + T(600, 210, '3 КБ')))
+    + fileI(80, 100, 44, '#1F66C1', 'Нотатки.txt')
+    + `<g data-path="0:0,0|0.1:0,0|0.4:330,85|1:330,85" data-on="0.1-0.42"><g opacity=".75">${fileI(80, 100, 44, '#1F66C1')}</g></g>`
+    + win(380, 90, 330, 115, '7-Zip', '0.42-0.6', T(396, 140, 'Додати файл до архіву Мої_файли.7z?') + btn(520, 162, 70, 'Так', '0.52-0.6') + btn(605, 162, 70, 'Ні'))
+    + ring(555, 177, '0.54-0.6')
+    + cur('0:240,290|0.1:102,128|0.4:432,213|0.45:432,213|0.52:555,178|0.6:555,178|0.68:500,290|1:500,290'),
+
+  sfx: () =>
+    `<g data-on="0.02-0.68">${folder(600, 70)}${T(675, 202, 'Мої_файли', 'uib', MID)}</g>`
+    + pop('0.68-0.97', arcI(630, 60, 80, 'Мої_файли.exe', 'exe'))
+    + win(40, 15, 430, 270, 'Додати до архіву', '0.02-0.68',
+      field(56, 75, 'Архів:', 190, 260, null)
+      + `<text x="198" y="75" class="ui" data-on="0.02-0.42">Мої_файли.7z</text><text x="198" y="75" class="uib" data-on="0.42-0.68" style="fill:#C0392B">Мої_файли.exe</text>`
+      + `<rect data-on="0.42-0.55" x="187" y="55" width="266" height="31" rx="6" fill="none" stroke="#F2B705" stroke-width="3"/>`
+      + field(56, 115, 'Формат архіву:', 190, 110, '7z  ▾') + field(56, 155, 'Рівень стиснення:', 190, 160, 'Нормальний  ▾')
+      + check(56, 200, 'Створити SFX архів', '0.36-0.68') + btn(250, 236, 80, 'OK', '0.6-0.68') + btn(340, 236, 110, 'Скасувати'))
+    + ring(65, 193, '0.34-0.4') + ring(290, 251, '0.62-0.68')
+    + cur('0:300,290|0.15:300,290|0.3:65,193|0.4:65,193|0.56:290,251|0.68:290,251|0.76:520,290|1:520,290'),
+
+  vol: () => {
+    let s = `<g data-on="0.02-0.52"><rect x="500" y="110" width="280" height="50" rx="8" fill="#4F6357"/>${T(640, 141, 'Відео.mp4 - 250 МБ', 'uib', MID + ' style="fill:#fff"')}</g>`;
+    [['001', 160, '100 МБ'], ['002', 160, '100 МБ'], ['003', 80, '50 МБ']].forEach(([n, w, sz], i) => {
+      const y = 55 + i * 65;
+      s += pop(`${(0.55 + i * 0.05).toFixed(2)}-0.97`, T(500, y + 27, 'Відео.7z.' + n, 'uib')
+        + `<rect x="610" y="${y}" width="${w}" height="44" rx="8" fill="#F2B705" stroke="#B8860B" stroke-width="2"/>` + T(610 + w / 2, y + 27, sz, 'uib', MID));
+    });
+    return s + win(40, 15, 430, 270, 'Додати до архіву', '0.02-0.52',
+      field(56, 75, 'Архів:', 190, 260, 'Відео.7z') + field(56, 115, 'Формат архіву:', 190, 110, '7z  ▾')
+      + field(56, 165, 'Розбити на томи, розмір:', 250, 120, null) + `<text x="258" y="165" class="uib" data-type="0.24-0.34" data-full="100M"></text>`
+      + btn(250, 236, 80, 'OK', '0.44-0.52') + btn(340, 236, 110, 'Скасувати'))
+      + ring(310, 157, '0.2-0.26') + ring(290, 251, '0.46-0.52')
+      + cur('0:300,290|0.12:300,290|0.2:310,158|0.34:310,158|0.44:290,251|0.52:290,251|0.6:470,290|1:470,290');
+  },
+
+  test: () =>
+    arcI(60, 50, 60, 'Мої_файли.7z')
+    + menu(110, 100, 170, CTX, '0.12-0.36', 1, '0.17-0.36')
+    + menu(280, 130, 250, ['Додати до архіву...', 'Видобути файли...', 'Тестувати архів'], '0.2-0.36', 2, '0.27-0.36')
+    + win(420, 40, 350, 200, 'Тестування', '0.36-0.97',
+      T(436, 95, 'Перевірка: Мої_файли.7z', 'uib')
+      + `<rect x="436" y="112" width="318" height="16" rx="8" fill="#E9EEEA"/><rect class="grow" data-on="0.38-0.97" style="transition-duration:2.2s" x="436" y="112" width="318" height="16" rx="8" fill="#2E8B57"/>`
+      + `<text x="436" y="155" class="ui" data-on="0.38-0.46">Файл: Твір.docx</text><text x="436" y="155" class="ui" data-on="0.46-0.54">Файл: Фото.jpg</text><text x="436" y="155" class="ui" data-on="0.54-0.62">Файл: Малюнок.bmp</text>`
+      + pop('0.62-0.97', `<circle cx="452" cy="196" r="14" fill="#2E8B57"/><path d="M445 196l5 5 9-10" stroke="#fff" stroke-width="3" fill="none"/>` + T(476, 202, 'Помилок немає', 'uib')))
+    + ring(95, 90, '0.1-0.18') + ring(400, 209, '0.32-0.38')
+    + cur('0:300,290|0.08:95,90|0.17:95,90|0.22:180,149|0.26:300,149|0.32:400,209|0.38:400,209|0.45:380,290|1:380,290'),
+
+  repair: () => {
+    const st = (y, bad) => bad
+      ? `<text x="640" y="${y}" class="ui" data-on="0-0.58" style="fill:#C0392B">помилка</text><text x="640" y="${y}" class="ui" data-on="0.58-1" style="fill:#2E8B57">в порядку</text>`
+      : T(640, y, 'в порядку', 'ui', 'style="fill:#2E8B57"');
+    return arcI(50, 60, 70, 'Мої_файли.rar')
+      + `<path data-on="0-0.58" d="M58 82l14 10-8 12 16 8-6 14 14 8" fill="none" stroke="#C0392B" stroke-width="5" stroke-linejoin="round"/>`
+      + pop('0.58-0.97', `<rect x="45" y="80" width="80" height="26" rx="8" fill="#F4D3B0" stroke="#C8641E" stroke-width="2" transform="rotate(-20 85 93)"/>`)
+      + `<text x="85" y="185" class="uib" text-anchor="middle" data-on="0-0.58" style="fill:#C0392B">Архів пошкоджено</text>`
+      + `<text x="85" y="185" class="uib" text-anchor="middle" data-on="0.6-0.97" style="fill:#2E8B57">Архів відновлено</text>`
+      + win(230, 15, 550, 270, 'WinRAR: Мої_файли.rar', '',
+        btn(246, 50, 90, 'Додати') + btn(344, 50, 90, 'Видобути') + btn(442, 50, 70, 'Тест') + btn(520, 50, 90, 'Видалити') + btn(618, 50, 100, 'Відновити', '0.28-0.4')
+        + `<line x1="231" y1="96" x2="779" y2="96" stroke="#C9DDD0"/>` + T(250, 120, "Ім'я", 'uib') + T(640, 120, 'Стан', 'uib')
+        + T(250, 150, '📄 Твір.docx') + st(150, true) + T(250, 180, '🖼️ Фото.jpg') + st(180, false) + T(250, 210, '🎨 Малюнок.bmp') + st(210, true)
+        + pop('0.6-0.97', T(250, 260, '✓ Збережено відновлений архів', 'uib', 'style="fill:#2E8B57"')))
+      + win(330, 140, 380, 90, 'Відновлення архіву', '0.38-0.58',
+        `<rect x="346" y="195" width="348" height="14" rx="7" fill="#E9EEEA"/><rect class="grow" data-on="0.4-0.58" style="transition-duration:1.8s" x="346" y="195" width="348" height="14" rx="7" fill="#2E8B57"/>`)
+      + ring(668, 65, '0.33-0.39')
+      + cur('0:300,290|0.18:300,290|0.3:668,66|0.38:668,66|0.46:600,290|1:600,290');
+  },
+
+  pass: () =>
+    win(40, 15, 430, 270, 'Додати до архіву', '0.02-0.58',
+      field(56, 70, 'Архів:', 190, 260, 'Мої_файли.7z')
+      + T(56, 112, 'Шифрування', 'uib') + `<line x1="148" y1="107" x2="455" y2="107" stroke="#C9DDD0"/>`
+      + field(56, 150, 'Введіть пароль:', 200, 200, null) + `<text x="208" y="150" class="uib" data-type="0.2-0.3" data-full="••••••••"></text>`
+      + field(56, 192, 'Повторіть пароль:', 200, 200, null) + `<text x="208" y="192" class="uib" data-type="0.34-0.44" data-full="••••••••"></text>`
+      + btn(250, 236, 80, 'OK', '0.5-0.58') + btn(340, 236, 110, 'Скасувати'))
+    + pop('0.58-0.97', arcI(610, 30, 70, 'Мої_файли.7z')
+      + `<g transform="translate(621,46)"><path d="M14 22v-10a10 10 0 0 1 20 0v10" fill="none" stroke="#4F6357" stroke-width="6"/><rect x="4" y="20" width="40" height="30" rx="6" fill="#1E5E3A"/><circle cx="24" cy="35" r="4" fill="#F2B705"/></g>`)
+    + win(530, 165, 260, 112, 'Введіть пароль', '0.68-0.97',
+      `<rect x="546" y="205" width="228" height="26" rx="4" fill="#fff" stroke="#B8C4BC"/><text x="554" y="223" class="uib" data-type="0.74-0.84" data-full="••••••••"></text>` + T(546, 262, 'Без пароля архів не відкрити', 'uis'))
+    + ring(300, 142, '0.16-0.22') + ring(300, 184, '0.3-0.36') + ring(290, 251, '0.52-0.58')
+    + cur('0:300,290|0.1:300,290|0.18:300,143|0.3:300,143|0.32:300,185|0.44:300,185|0.52:290,251|0.58:290,251|0.66:470,290|1:470,290'),
+
+  huff: () => {
+    const L = [['A', 10, '00', '#1F66C1'], ['B', 8, '01', '#2E8B57'], ['C', 6, '100', '#C8641E'], ['D', 5, '101', '#8E44AD'], ['E', 4, '110', '#C0392B'], ['F', 4, '111', '#B8860B']];
+    const FIX = ['000', '001', '010', '011', '100', '101'];
+    const bits = (x, y, str, col) => [...str].map((b, k) => `<rect x="${x + k * 22}" y="${y}" width="20" height="20" rx="3" fill="#fff" stroke="${col}" stroke-width="2"/>`
+      + `<text x="${x + k * 22 + 10}" y="${y + 15}" text-anchor="middle" style="font:700 14px Consolas,monospace;fill:${col}">${b}</text>`).join('');
+    let s = T(62, 24, 'Скільки разів трапляється', 'uis') + T(280, 24, 'Звичайний код', 'uis') + T(400, 24, 'Код Хаффмана', 'uis')
+      + T(560, 24, 'Бітів: звичайно', 'uis') + T(680, 24, 'Хаффман', 'uis');
+    let sumF = 0, sumH = 0;
+    L.forEach(([c, n, h, col], i) => {
+      const y = 36 + i * 28;
+      sumF += n * 3; sumH += n * h.length;
+      s += `<text x="40" y="${y + 17}" text-anchor="middle" style="font:700 18px Consolas,monospace;fill:${col}">${c}</text>`;
+      let cubes = ''; for (let k = 0; k < n; k++) cubes += `<rect x="${62 + k * 16}" y="${y + 2}" width="14" height="18" rx="3" fill="${col}"/>`;
+      s += pop(`${(0.02 + i * 0.015).toFixed(3)}-0.96`, cubes + T(226, y + 17, '×' + n, 'uib'));
+      s += `<g data-on="0.14-0.96">${bits(280, y + 1, FIX[i], '#9FB0A5')}</g>`;
+      s += pop(`${(0.24 + i * 0.025).toFixed(3)}-0.96`, bits(400, y + 1, h, col));
+      s += `<g data-on="${(0.34 + i * 0.012).toFixed(3)}-0.96">` + T(560, y + 17, `${n} × 3 = ${n * 3}`, 'uis')
+        + T(680, y + 17, `${n} × ${h.length} = ${n * h.length}`, 'uib', h.length < 3 ? 'style="fill:#1E5E3A"' : '') + '</g>';
+    });
+    s += `<g data-on="0.42-0.96">` + T(560, 222, `= ${sumF}`, 'uib') + T(680, 222, `= ${sumH}`, 'uib', 'style="fill:#1E5E3A"') + '</g>';
+    // стрічки бітів
+    const left = L.map(l => l[1]), seq = [];
+    while (seq.length < 37) L.forEach((l, i) => { if (left[i] > 0) { left[i]--; seq.push(i); } });
+    const u = 6.3;
+    const ribbon = (y, lenOf) => { let x = 40, r = ''; seq.forEach(i => { const w = lenOf(i) * u; r += `<rect x="${x.toFixed(1)}" y="${y}" width="${(w - 1).toFixed(1)}" height="22" fill="${L[i][3]}"/><text x="${(x + w / 2).toFixed(1)}" y="${y + 16}" text-anchor="middle" style="font:700 11px Consolas,monospace;fill:#fff">${L[i][0]}</text>`; x += w; }); return r; };
+    s += `<g data-on="0.44-0.96">` + T(40, 246, `Звичайний код: ${sumF} бітів`, 'uib') + '</g>';
+    s += `<g class="grow" data-on="0.44-0.96" style="transition-duration:2.2s">${ribbon(252, () => 3)}</g>`;
+    s += `<g data-on="0.58-0.96">` + T(40, 300, `Код Хаффмана: ${sumH} біти`, 'uib', 'style="fill:#1E5E3A"') + '</g>';
+    s += `<g class="grow" data-on="0.58-0.96" style="transition-duration:2.2s">${ribbon(306, i => L[i][2].length)}</g>`;
+    const ex = 40 + sumH * u;
+    s += `<g data-on="0.72-0.96"><rect x="${ex.toFixed(1)}" y="306" width="${((sumF - sumH) * u).toFixed(1)}" height="22" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="5 4"/>`
+      + T((ex + (sumF - sumH) * u / 2).toFixed(1), 346, `−${sumF - sumH} бітів`, 'uib', MID + ' style="fill:#C0392B"') + '</g>';
+    return s;
+  },
+
+  heart: () => {
+    const H = ['ББББББББББББ', 'ББЧЧББББЧЧББ', 'БЧЧЧЧББЧЧЧЧБ', 'БЧЧЧЧЧЧЧЧЧЧБ', 'БЧЧЧЧЧЧЧЧЧЧБ', 'ББЧЧЧЧЧЧЧЧББ',
+      'БББЧЧЧЧЧЧБББ', 'ББББЧЧЧЧББББ', 'БББББЧЧБББББ', 'ББББББББББББ', 'ББББББББББББ', 'ББББББББББББ'];
+    const rle = r => r.replace(/(.)\1*/g, m => m[0] + m.length);
+    const c = 26, x0 = 40, y0 = 18, cells = H.length * H[0].length;
+    let s = '', pts = [], total = 0;
+    H.forEach((row, i) => {
+      [...row].forEach((ch, j) => s += `<rect x="${x0 + j * c}" y="${y0 + i * c}" width="${c - 2}" height="${c - 2}" rx="3" fill="${ch === 'Ч' ? '#17261D' : '#fff'}" stroke="#9FB0A5" stroke-width="1.5"/>`);
+      const code = rle(row), t = 0.05 + i * 0.05;
+      total += code.length;
+      s += pop(`${t.toFixed(2)}-0.96`, `<text x="380" y="${y0 + i * c + 19}" style="font:700 17px Consolas,monospace;fill:#1E5E3A">${code}</text>` + T(500, y0 + i * c + 18, `${code.length} симв.`, 'uis'));
+      pts.push(`${(t - 0.02).toFixed(3)}:0,${i * c}`, `${(t + 0.02).toFixed(3)}:0,${i * c}`);
+    });
+    s += `<rect data-path="${pts.join('|')}" data-on="0.03-0.64" x="${x0 - 5}" y="${y0 - 4}" width="${H[0].length * c + 8}" height="${c + 6}" rx="5" fill="none" stroke="#F2B705" stroke-width="4"/>`;
+    s += `<g data-on="0.64-0.96">` + T(690, 110, 'Було', 'uis', MID) + `<text x="690" y="145" class="big">${cells} клітинки</text>`
+      + T(690, 200, 'Стало', 'uis', MID) + `<text x="690" y="235" class="big">${total} символів</text>`
+      + T(690, 280, 'майже вдвічі менше', 'uib', MID + ' style="fill:#2E8B57"') + '</g>';
+    const W = 700;
+    s += `<g data-on="0.64-0.96"><rect x="40" y="350" width="${W}" height="26" rx="5" fill="#4F6357"/>` + T(50, 368, `Було: ${cells} клітинки`, 'uib', 'style="fill:#fff"') + '</g>';
+    s += `<g class="grow" data-on="0.7-0.96"><rect x="40" y="386" width="${(W * total / cells).toFixed(1)}" height="26" rx="5" fill="#2E8B57"/>` + T(50, 404, `Стало: ${total} символів`, 'uib', 'style="fill:#fff"') + '</g>';
+    return s;
+  }
+};
+
+/* ---------- рушій сцен ---------- */
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+const wins = s => s.split(',').map(w => { const [a, b] = w.split('-'); return [+a, b === undefined || b === '' ? 1.01 : +b]; });
+function parseSteps(e) { if (!e._st) e._st = e.dataset.steps.split('|').map(p => { const i = p.indexOf(':'); return [parseFloat(p.slice(0, i)), p.slice(i + 1)]; }); return e._st; }
+function prep(sc) {
+  if (sc._p) return sc._p;
+  const q = sel => [...(sc.matches(sel) ? [sc] : []), ...sc.querySelectorAll(sel)];
+  return sc._p = {
+    st: q('[data-steps]').filter(e => e.dataset.steps),
+    on: q('[data-on]').map(e => [e, wins(e.dataset.on)]),
+    hi: q('[data-hi]').map(e => [e, wins(e.dataset.hi)]),
+    path: q('[data-path]').map(e => [e, e.dataset.path.split('|').map(p => { const [t, xy] = p.split(':'); const [x, y] = xy.split(',').map(Number); return [+t, x, y]; })]),
+    ty: q('[data-type]').map(e => [e, ...e.dataset.type.split('-').map(Number)])
+  };
+}
+function apply(sc, f) {
+  const P = prep(sc);
+  P.st.forEach(e => { let t = ''; for (const [at, txt] of parseSteps(e)) if (f >= at) t = txt; if (e.textContent !== t) e.textContent = t; });
+  P.on.forEach(([e, w]) => e.classList.toggle('vis', w.some(([a, b]) => f >= a && f < b)));
+  P.hi.forEach(([e, w]) => e.classList.toggle('hi', w.some(([a, b]) => f >= a && f < b)));
+  P.path.forEach(([e, pts]) => {
+    let x = pts[0][1], y = pts[0][2];
+    pts.forEach(([t, px, py], i) => {
+      if (f < t) return;
+      x = px; y = py; const n = pts[i + 1];
+      if (n && f < n[0]) { const k = ease((f - t) / (n[0] - t)); x = px + (n[1] - px) * k; y = py + (n[2] - py) * k; }
+    });
+    e.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+  });
+  P.ty.forEach(([e, a, b]) => { const full = e.dataset.full, n = f < a ? 0 : f >= b ? full.length : Math.round(full.length * (f - a) / (b - a)); const t = full.slice(0, n); if (e.textContent !== t) e.textContent = t; });
+}
+function scopeOf(s) {
+  if (!s._sc) { const u = s.closest('.unit'), n = s.nextElementSibling; s._sc = u ? [u] : (n && n.matches('.subs') ? [s, n] : [s]); }
+  return s._sc;
+}
+function sceneF(s) { const D = s.dataset.d * 1000; return reduce ? parseFloat(s.dataset.final || '0.85') : ((performance.now() - (s._t0 || 0)) % D) / D; }
+function frameAll() { for (const s of document.querySelectorAll('.scene')) { if (!s.offsetParent) continue; const f = sceneF(s); scopeOf(s).forEach(sc => apply(sc, f)); } }
+function loop() { frameAll(); requestAnimationFrame(loop); }
+setInterval(frameAll, 250);
 function startScenes(root) {
   const now = performance.now();
   root.querySelectorAll('.scene').forEach(s => { s._t0 = now; if (!reduce && s.getAnimations) s.getAnimations({ subtree: true }).forEach(a => { a.currentTime = 0; a.play(); }); });
-  tick();
 }
-function parseSteps(e) { if (!e._st) e._st = e.dataset.steps.split('|').map(p => { const i = p.indexOf(':'); return [parseFloat(p.slice(0, i)), p.slice(i + 1)]; }); return e._st; }
-function tick() {
-  $$('.scene').forEach(s => {
-    if (!s.offsetParent) return;
-    const D = s.dataset.d * 1000, f = reduce ? 0.85 : ((performance.now() - (s._t0 || 0)) % D) / D;
-    const scope = [s, ...(s.nextElementSibling && s.nextElementSibling.matches('.subs') ? [s.nextElementSibling] : [])];
-    scope.forEach(sc => [sc, ...sc.querySelectorAll('[data-steps]')].forEach(e => {
-      if (!e.dataset || !e.dataset.steps) return;
-      let t = ''; for (const [at, txt] of parseSteps(e)) if (f >= at) t = txt;
-      if (e.textContent !== t) e.textContent = t;
-    }));
-  });
-}
-setInterval(tick, 100);
+
+/* ---------- побудова сцен ---------- */
+$$('[data-clone]').forEach(u => { u.innerHTML = $('#' + u.dataset.clone + ' .unit').innerHTML; });
+$$('svg[data-build]').forEach(s => { s.innerHTML = BUILD[s.dataset.build](); });
 
 /* ---------- вкладки ---------- */
 function openTab(id) {
@@ -693,48 +1027,44 @@ $$('[data-go]').forEach(b => b.onclick = e => { e.preventDefault(); openTab(b.da
 $$('.subtabs button').forEach(b => b.onclick = () => {
   const box = b.closest('section');
   box.querySelectorAll('.subtabs button').forEach(x => x.classList.toggle('on', x === b));
-  box.querySelectorAll('.sub').forEach(s => s.classList.toggle('on', s.id === b.dataset.sub));
+  box.querySelectorAll(':scope > .sub').forEach(s => s.classList.toggle('on', s.id === b.dataset.sub));
   startScenes($('#' + b.dataset.sub));
 });
 $$('[data-ans]').forEach(b => b.onclick = () => { const a = $('#' + b.dataset.ans); a.hidden = !a.hidden; b.textContent = a.hidden ? 'Показати відповідь' : 'Сховати відповідь'; });
 
 /* ---------- заміна сполучень ---------- */
 (function () {
-  const parts = ['#Комп\'ютер# допомагає вчитися. На уроці ми вмикаємо #комп\'ютер#, а #комп\'ютер#на програма перевіряє завдання. #Комп\'ютер#изація робить школу сучаснішою.'][0].split('#');
+  const D = { "комп'ютер": ['чц', '#1F66C1', "комп'ютер"], 'інформаці': ['фй', '#2E8B57', 'інформаці(я)'], 'програм': ['пщ', '#C8641E', 'програм(а)'], 'завдан': ['жщ', '#8E44AD', 'завдан(ня)'] };
+  const src = "[Комп'ютер] зберігає [інформаці]ю. [Програм]а на [комп'ютер]і обробляє [інформаці]ю і перевіряє [завдан]ня. Учитель дає [завдан]ня, а [комп'ютер]на [програм]а показує результат. Без [програм]и [комп'ютер] не працює. [Завдан]ня на сьогодні: зберегти [інформаці]ю з [комп'ютер]а в архів.";
+  const parts = src.split(/\[(.+?)\]/);
   let html = '', before = 0, after = 0, n = 0;
   parts.forEach((p, i) => {
-    if (i % 2) { const code = p[0] === 'К' ? 'Чц' : 'чц'; html += `<span class="occ" style="--i:${n}"><span class="w">${p}</span><span class="c">${code}</span></span>`; before += p.length; after += code.length; n++; }
-    else { html += p; before += p.length; after += p.length; }
+    if (i % 2) {
+      const [code0, col] = D[p.toLowerCase()];
+      const code = p[0] === p[0].toUpperCase() ? code0[0].toUpperCase() + code0.slice(1) : code0;
+      html += `<span class="occ" style="--c:${col}" data-hi="${(0.1 + n * 0.035).toFixed(3)}-0.92"><span class="w">${p}</span><span class="c">${code}</span></span>`;
+      before += p.length; after += code.length; n++;
+    } else { html += p; before += p.length; after += p.length; }
   });
+  $('#rdict').innerHTML = Object.values(D).map(([c, col, w]) => `<span style="--c:${col}">${w} = <b>${c}</b></span>`).join('');
   $('#rtext').innerHTML = html;
   $('#lenBefore').textContent = before;
-  $('#lenNow').style.setProperty('--k', (after / before).toFixed(3));
-  $('#lenAfter').dataset.steps = `0:${before}|0.46:${after}`;
-  $('#rSubs').dataset.steps = `0:У тексті ${n} рази трапляється «комп'ютер».|0.3:Замінюємо кожне таке сполучення на «чц».|0.5:Текст став коротшим: ${after} символів замість ${before}.|0.88:Щоб прочитати текст, роблять зворотну заміну.`;
+  const now = $('#lenNow'); now.style.setProperty('--k', (after / before).toFixed(3)); now.dataset.hi = '0.62-0.92';
+  $('#lenAfter').dataset.steps = `0:${before}|0.62:${after}, −${Math.round((1 - after / before) * 100)}%`;
+  $('#rSubs').dataset.steps = `0:Словник заміни: 4 часті слова і їхні короткі коди.|0.1:Замінюємо кожне таке слово кодом зі словника (${n} замін).|0.62:Текст став коротшим: ${after} символів замість ${before}.|0.8:Щоб прочитати текст, роблять зворотну заміну за словником.`;
 })();
 
-/* ---------- Хаффман ---------- */
+/* ---------- RLE: рядки ---------- */
 (function () {
-  const H = [['A', 10, '00'], ['B', 8, '01'], ['C', 6, '100'], ['D', 5, '101'], ['E', 4, '110'], ['F', 4, '111']];
-  const g = $('#hRows');
-  H.forEach(([L, n, c], i) => {
-    const y = 20 + i * 38;
-    el('text', { x: 40, y: y + 24, style: 'font:700 22px Consolas,monospace;fill:#17261D' }, g, L);
-    el('rect', { class: 'hBar', x: 72, y: y + 4, width: n * 26, height: 26, rx: 4, fill: '#1F66C1', style: `--i:${i}` }, g);
-    el('text', { x: 80 + n * 26, y: y + 24, style: 'font:600 16px "Segoe UI";fill:#4F6357', class: 'hBar', 'data-x': 1 }, g, `${n} раз${n < 5 ? 'и' : 'ів'}`).setAttribute('style', `font:600 16px 'Segoe UI';fill:#4F6357;--i:${i}`);
-    el('text', { class: 'hCode', x: 440, y: y + 24, style: `font:700 22px Consolas,monospace;fill:#1E5E3A;--i:${i}` }, g, c);
-  });
-})();
-
-/* ---------- RLE ---------- */
-(function () {
-  const r1 = 'ББББББББЧЧЧББББББ', g1 = $('#gRow1');
-  [...r1].forEach((ch, i) => el('rect', { x: 94 + i * 36, y: 30, width: 34, height: 44, rx: 3, fill: ch === 'Ч' ? '#17261D' : '#fff', stroke: '#9FB0A5', 'stroke-width': 2 }, g1));
-  const r2 = 'БЧБЧБЧБЧ', g2 = $('#gRow2');
-  [...r2].forEach((ch, i) => el('rect', { x: 256 + i * 36, y: 172, width: 34, height: 44, rx: 3, fill: ch === 'Ч' ? '#17261D' : '#fff', stroke: '#9FB0A5', 'stroke-width': 2 }, g2));
+  const r1 = 'ББББББББЧЧЧ', g1 = $('#gRow1');
+  [...r1].forEach((ch, i) => el('rect', { x: 202 + i * 36, y: 30, width: 34, height: 44, rx: 3, fill: ch === 'Ч' ? '#17261D' : '#fff', stroke: '#9FB0A5', 'stroke-width': 2 }, g1));
+  const r2 = 'ЧБЧБЧБЧБЧБ', g2 = $('#gRow2');
+  [...r2].forEach((ch, i) => el('rect', { x: 220 + i * 36, y: 172, width: 34, height: 44, rx: 3, fill: ch === 'Ч' ? '#17261D' : '#fff', stroke: '#9FB0A5', 'stroke-width': 2 }, g2));
 })();
 
 startScenes(document);
+loop();
 </script>
+
 </body>
 </html>
