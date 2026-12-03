@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Типи алгоритмів. Лінійні алгоритми</title>
+<style>
+  :root {
+    --forest: #1E5E3A; --leaf: #2E8B57; --paper: #F2F8F4; --bench: #E2EFE6; --ink: #17261D;
+    --sun: #F2B705; --red: #C0392B; --muted: #4F6357; --line: #C9DDD0;
+    --blue: #1F66C1; --leaf-soft: #E3F3EA; --sun-soft: #FFF4CC; --orange: #C8641E;
+    --display: "Bahnschrift", "DIN Alternate", "Segoe UI Semibold", "Arial Narrow", sans-serif;
+    --text: "Segoe UI", "Noto Sans", Roboto, Arial, sans-serif;
+    --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); font-size: 20px; line-height: 1.5; }
+  :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  /* ---------- шапка-плівка ---------- */
+  header { background: var(--forest); color: #fff; }
+  .title { max-width: 1060px; margin: 0 auto; padding: 22px 20px 6px; display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+  .title h1 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 2.1rem; line-height: 1.1; letter-spacing: -.01em; }
+  .title span { font-family: var(--display); color: #A8D5B8; font-size: 1.05rem; }
+  .strip { position: relative; padding: 22px 0; overflow-x: auto; scrollbar-width: thin; }
+  .strip::before, .strip::after { content: ""; position: absolute; left: 0; right: 0; height: 10px;
+    background: radial-gradient(circle at 9px 5px, var(--paper) 3.2px, transparent 3.6px) 0 0 / 22px 10px repeat-x; min-width: 1200px; }
+  .strip::before { top: 6px; } .strip::after { bottom: 6px; }
+  nav { display: flex; gap: 10px; max-width: 1060px; margin: 0 auto; padding: 0 20px; min-width: max-content; }
+  nav button { font: inherit; cursor: pointer; border: 0; padding: 8px 8px 10px; flex: 1 1 0; min-width: 130px; text-align: left;
+    background: #163F28; color: #CFE6D7; border-radius: 4px; display: flex; flex-direction: column; gap: 8px; }
+  nav .thumb { position: relative; height: 70px; border-radius: 2px; overflow: hidden; background: #0F2E1C; display: grid; place-items: center; font-size: 2.2rem; }
+  nav .thumb.tx { font: 700 1.25rem var(--mono); color: #A8D5B8; }
+  nav .cap { display: flex; gap: 8px; align-items: baseline; font-size: .84rem; line-height: 1.25; }
+  nav .cap b { font-family: var(--display); color: var(--sun); font-weight: 600; }
+  nav button.on { background: var(--paper); color: var(--ink); }
+  nav button.on .cap b { color: var(--leaf); }
+  nav button:not(.on) .thumb { opacity: .8; }
+  nav button:not(.on):hover { background: #1F5536; }
+
+  /* ---------- загальне ---------- */
+  main { max-width: 1060px; margin: 0 auto; padding: 30px 20px 60px; }
+  section { display: none; } section.on { display: block; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 1.8rem; line-height: 1.15; color: var(--forest); margin: 0 0 12px; }
+  h3 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; color: var(--forest); margin: 0 0 8px; }
+  p { margin: 0 0 10px; max-width: 72ch; }
+  .lead { font-size: 1.08rem; }
+  dfn { font-style: normal; font-weight: 700; color: var(--forest); }
+  .def { margin: 14px 0; padding: 12px 18px; background: #fff; border-radius: 6px; max-width: 76ch; box-shadow: inset 4px 0 0 var(--leaf); }
+  .btn { font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 6px 14px;
+    border: 2px solid var(--leaf); background: #fff; color: var(--forest); }
+  .btn:hover { background: #E6F3EA; }
+  .theory { margin-top: 22px; }
+  .hint { margin: 0 0 12px; color: var(--muted); font-size: .92rem; }
+  .ext { font: 700 .95em var(--mono); color: var(--blue); }
+  .qa { margin: 8px 0 0; }
+  .qa .ans { margin-top: 8px; padding: 8px 14px; background: #fff; border-radius: 8px; box-shadow: inset 4px 0 0 var(--sun); max-width: 76ch; }
+
+  /* цілі */
+  .goals { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--forest); max-width: 860px; }
+  .goals li { border-bottom: 1px solid var(--line); }
+  .goals button { font: inherit; width: 100%; display: grid; grid-template-columns: 70px 1fr auto; gap: 16px; align-items: center;
+    padding: 14px 6px; background: none; border: 0; text-align: left; cursor: pointer; color: var(--ink); }
+  .goals button:hover { background: #E6F3EA; }
+  .goals .ico { font-size: 2.2rem; text-align: center; }
+  .goals .gtxt { font-size: 1.1rem; }
+  .goals .go { font-family: var(--display); color: var(--leaf); font-weight: 600; white-space: nowrap; }
+
+  /* факти в колонках */
+  .facts { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 14px 0; max-width: 980px; margin-top: 10px; }
+  .facts > div { padding: 2px 20px; border-left: 3px solid var(--leaf); }
+  .facts > div > b { display: block; font-family: var(--display); font-weight: 600; color: var(--forest); font-size: 1.05rem; margin-bottom: 2px; }
+  .facts span { font-size: .93rem; }
+
+  /* список з лініями */
+  .lines { list-style: none; margin: 8px 0 0; padding: 0; border-top: 2px solid var(--forest); max-width: 900px;
+    display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  .lines li { border-bottom: 1px solid var(--line); padding: 8px 4px; font-size: .98rem; display: flex; gap: 10px; align-items: baseline; }
+  .lines li i { font-style: normal; font-size: 1.2rem; }
+
+  /* підсторінки */
+  .subtabs { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 14px; border-bottom: 2px solid var(--leaf); }
+  .subtabs button { font: 600 .98rem var(--display); cursor: pointer; border: 0; background: transparent; color: var(--muted);
+    padding: 8px 16px; border-radius: 8px 8px 0 0; margin-bottom: -2px; border-bottom: 2px solid transparent; }
+  .subtabs button:hover { color: var(--forest); background: #D5E8DC; }
+  .subtabs button.on { background: var(--leaf); color: #fff; border-bottom-color: var(--leaf); }
+  .sub { display: none; } .sub.on { display: block; }
+
+  /* таблиці */
+  .tablewrap { overflow-x: auto; max-width: 100%; }
+  .ftable { border-collapse: collapse; width: 100%; max-width: 820px; margin: 6px 0 4px; font-size: .92rem; background: #fff; }
+  .ftable th { text-align: left; font-family: var(--display); font-weight: 600; color: #fff; background: var(--forest); padding: 7px 12px; }
+  .ftable td { padding: 6px 12px; border-bottom: 1px solid var(--line); }
+  .ftable td.code { font: 700 1rem var(--mono); color: var(--blue); }
+
+  /* надмірність */
+  .redund { display: grid; gap: 8px; max-width: 760px; margin-top: 8px; }
+  .rrow { display: grid; grid-template-columns: 130px 1fr; gap: 12px; align-items: center; font-size: .95rem; }
+  .rbar { height: 22px; border-radius: 4px; background: var(--leaf); }
+
+  /* ---------- сцени-анімації ---------- */
+  .scene { --d: 12s; position: relative; border-radius: 14px; padding: 14px; margin: 4px 0 0;
+    background:
+      linear-gradient(var(--sun), var(--sun)) left 8px top 8px / 28px 4px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) left 8px top 8px / 4px 28px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) right 8px top 8px / 28px 4px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) right 8px top 8px / 4px 28px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) left 8px bottom 8px / 28px 4px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) left 8px bottom 8px / 4px 28px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) right 8px bottom 8px / 28px 4px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) right 8px bottom 8px / 4px 28px no-repeat,
+      #fff; }
+  .scene svg { display: block; width: 100%; height: auto; max-height: 420px; font-family: var(--text); overflow: visible; }
+  .scene .lbl { font: 600 15px var(--text); fill: var(--ink); text-anchor: middle; }
+  .scene .lblm { font: 700 15px var(--mono); fill: var(--forest); text-anchor: middle; }
+  .scene .big { font: 600 26px var(--display); fill: var(--forest); text-anchor: middle; }
+  .subs { min-height: 1.7em; margin: 10px 0 0; text-align: center; font: 600 1.08rem var(--display); color: var(--forest); transition: opacity .25s; }
+  .how { margin: 14px 0 0; padding: 12px 18px; background: var(--bench); border-radius: 12px; max-width: 900px; }
+  .how b { font-family: var(--display); color: var(--forest); display: block; margin-bottom: 2px; }
+
+
+  /* покрокові сцени (керує JS) */
+  .scene [data-on] { opacity: 0; transition: opacity .3s; }
+  .scene [data-on].vis { opacity: 1; }
+  .scene .pop > * , .scene .ring { transform-box: fill-box; transform-origin: center; }
+  .scene .pop > * { transform: scale(.6); transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+  .scene .pop.vis > * { transform: scale(1); }
+  .scene .ring.vis { animation: ring .7s ease-out forwards; }
+  @keyframes ring { 0% { opacity: .95; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.8); } }
+  .rain { stroke-dasharray: 12 14; animation: rain .7s linear infinite; }
+  @keyframes rain { to { stroke-dashoffset: -26; } }
+  .scene .t { font: 600 16px var(--text); fill: var(--ink); text-anchor: middle; }
+  .scene .tl { font: 16px var(--text); fill: var(--ink); }
+  .scene .ts { font: 600 13px var(--text); fill: var(--muted); text-anchor: middle; }
+  .scene .num { font: 700 34px var(--mono); fill: var(--forest); }
+  .scene .bl { font: 600 15px "Segoe UI", "Noto Sans", Roboto, Arial, sans-serif; fill: #fff; }
+  .scene .bv { font: 600 14px "Segoe UI", "Noto Sans", Roboto, Arial, sans-serif; fill: #3B4252; text-anchor: middle; }
+  .dohead { margin: 16px 0 6px; }
+  ol.do { margin: 0; padding: 0; list-style: none; counter-reset: st; max-width: 900px; }
+  ol.do li { counter-increment: st; position: relative; padding: 6px 12px 6px 48px; border-radius: 8px; transition: background .3s; }
+  ol.do li::before { content: counter(st); position: absolute; left: 12px; top: 6px; width: 1.6em; height: 1.6em; display: grid; place-items: center; border-radius: 50%;
+    background: var(--bench); color: var(--forest); font: 600 .9rem var(--display); transition: background .3s, color .3s; }
+  ol.do li.hi { background: var(--sun-soft); }
+  ol.do li.hi::before { background: var(--sun); color: var(--ink); }
+  .how { white-space: normal; }
+
+  @media (max-width: 860px) { .facts { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) {
+    html, body { font-size: 17px; }
+    .title h1 { font-size: 1.45rem; }
+    nav button { min-width: 108px; } nav .thumb { height: 52px; font-size: 1.7rem; }
+    main { padding: 22px 12px 50px; }
+    .scene { padding: 10px 6px; }
+    .goals button { grid-template-columns: 44px 1fr; } .goals .go { display: none; }
+    .subtabs button { padding: 7px 10px; font-size: .9rem; }
+    .ftable { font-size: .82rem; } .ftable th, .ftable td { padding: 5px 7px; }
+    .subs { font-size: .95rem; min-height: 4.4em; }
+    ol.do li { padding: 5px 6px 5px 40px; font-size: .95rem; } ol.do li::before { left: 6px; top: 5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene .ring { display: none; } .rain { animation: none; }
+    .scene [data-on], .scene .pop > * { transition: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="gCatO" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#FFD39E"/><stop offset=".55" stop-color="#F39A3D"/><stop offset="1" stop-color="#B8611A"/></radialGradient>
+    <radialGradient id="gRobot" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#EEF4FA"/><stop offset=".55" stop-color="#9DB3C8"/><stop offset="1" stop-color="#4D6378"/></radialGradient>
+    <radialGradient id="gSun" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#FFF3B0"/><stop offset="1" stop-color="#F2A20C"/></radialGradient>
+    <radialGradient id="gPetal" cx=".5" cy=".8" r=".9"><stop offset="0" stop-color="#FFE0EC"/><stop offset="1" stop-color="#E0578A"/></radialGradient>
+    <linearGradient id="gBus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD75A"/><stop offset="1" stop-color="#E39A0B"/></linearGradient>
+    <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE3F7"/><stop offset="1" stop-color="#F1F9FD"/></linearGradient>
+    <linearGradient id="gGrey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FB0BC"/><stop offset="1" stop-color="#DDE5EA"/></linearGradient>
+    <linearGradient id="gNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16244A"/><stop offset="1" stop-color="#4A5F95"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1E5E3A"/></marker>
+    <symbol id="cur" viewBox="0 0 24 34"><path d="M2 2v26l7-6 5 10 5-2-5-10h9z" fill="#fff" stroke="#17261D" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="title"><h1>Типи алгоритмів. Лінійні алгоритми</h1><span>Інформатика, 5 клас, урок №12</span></div>
+  <div class="strip">
+    <nav aria-label="Частини уроку">
+      <button class="on" data-tab="t0"><span class="thumb">🎯</span><span class="cap"><b>1</b>Мета уроку</span></button>
+      <button data-tab="t1"><span class="thumb">🔀</span><span class="cap"><b>2</b>Типи алгоритмів</span></button>
+      <button data-tab="t2"><span class="thumb">🚩</span><span class="cap"><b>3</b>Події у Скретчі</span></button>
+      <button data-tab="t3"><span class="thumb">🧩</span><span class="cap"><b>4</b>Команди</span></button>
+      <button data-tab="t4"><span class="thumb tx">x, y</span><span class="cap"><b>5</b>Координати сцени</span></button>
+      <button data-tab="t5"><span class="thumb">🚌</span><span class="cap"><b>6</b>Лінійний алгоритм</span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="t0" class="on">
+    <h2>Сьогодні на уроці ми з вами:</h2>
+    <ul class="goals">
+      <li><button data-go="t1"><span class="ico">🔀</span><span class="gtxt">пригадаємо, які бувають типи алгоритмів;</span><span class="go">Відкрити</span></button></li>
+      <li><button data-go="t1"><span class="ico">🌧️</span><span class="gtxt">навчимося розрізняти алгоритмічні структури слідування, повторення, розгалуження;</span><span class="go">Відкрити</span></button></li>
+      <li><button data-go="t3"><span class="ico">🧩</span><span class="gtxt">розглянемо основні команди середовища Скретч для побудови лінійних алгоритмів;</span><span class="go">Відкрити</span></button></li>
+      <li><button data-go="t5"><span class="ico">🚌</span><span class="gtxt">потренуємось складати лінійні алгоритми.</span><span class="go">Відкрити</span></button></li>
+    </ul>
+  </section>
+
+  <section id="t1">
+    <h2>Які бувають типи алгоритмів?</h2>
+    <div class="subtabs"><button class="on" data-sub="s11">Слідування</button><button data-sub="s12">Повторення</button><button data-sub="s13">Розгалуження</button></div>
+    <div class="sub on" id="s11">
+      <div data-u="seq"></div>
+      <div class="how"><b>Як це працює</b>Команди виконуються по черзі, згори вниз. Наступна починається лише тоді, коли закінчилася попередня. Кожна команда виконується один раз.</div>
+      <div class="theory"><div class="def"><dfn>Слідування</dfn> - це алгоритмічна структура, яка використовується для подання послідовного набору команд, що виконуються одна за одною. Алгоритми з використанням структури слідування називають <dfn>лінійними</dfn>.</div></div>
+    </div>
+    <div class="sub" id="s12">
+      <div data-u="loop"></div>
+      <div class="how"><b>Як це працює</b>Щоб намалювати квадрат, потрібно чотири рази зробити те саме: провести лінію й повернутись на 90°. Замість того щоб писати ці команди чотири рази, їх записують один раз і повторюють.</div>
+      <div class="theory"><div class="def"><dfn>Повторення</dfn> - алгоритмічна структура, яка використовується для подання багаторазового виконання набору команд. Алгоритм, у якому деякі команди повторюються, називають <dfn>циклічним</dfn>.</div></div>
+    </div>
+    <div class="sub" id="s13">
+      <div data-u="branch"></div>
+      <div class="how"><b>Як це працює</b>Алгоритм ставить запитання, на яке можна відповісти «так» або «ні». Від відповіді залежить, яка команда виконається далі. Інша команда пропускається.</div>
+      <div class="theory"><div class="def"><dfn>Розгалуження</dfn> - алгоритмічна структура, що дає змогу виконавцеві алгоритму вибрати сценарій подальших дій залежно від істинності певної умови.</div>
+      <p>Приклад із магазину: якщо потрібно знати кількість завезених продуктів, виконують додавання, а якщо вартість - кількість множать на ціну.</p></div>
+    </div>
+    <div class="theory">
+      <h3>Порівняймо</h3>
+      <div class="facts" style="--n:3">
+        <div><b>Слідування</b><span>Кожна команда виконується один раз, по черзі.</span></div>
+        <div><b>Повторення</b><span>Ті самі команди виконуються кілька разів.</span></div>
+        <div><b>Розгалуження</b><span>Виконується лише одна з гілок: «так» або «ні».</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="t2">
+    <h2>Як запустити програму у Скретчі?</h2>
+    <p class="lead">Програма починає працювати, коли відбувається <dfn>подія</dfn>. Блок події завжди стоїть першим, а до нього приєднують інші команди.</p>
+    <div class="subtabs"><button class="on" data-sub="s21">Прапорець</button><button data-sub="s22">Клавіша</button><button data-sub="s23">Натиснення на спрайт</button><button data-sub="s24">Без натискання</button></div>
+    <div class="sub on" id="s21"><div data-u="evFlag"></div><div class="how"><b>Як це працює</b>Зелений прапорець над сценою запускає програму. Це найчастіша подія: нею зручно починати весь проєкт.</div></div>
+    <div class="sub" id="s22"><div data-u="evKey"></div><div class="how"><b>Як це працює</b>Програма чекає, поки натиснуть вибрану клавішу. Клавішу обирають зі списку: пропуск, стрілки, літери або цифри. Так керують героями ігор.</div></div>
+    <div class="sub" id="s23"><div data-u="evSprite"></div><div class="how"><b>Як це працює</b>Програма запускається, коли клацнути на сам об'єкт на сцені. Так роблять кнопки «Пуск», «Старт», «Грати». Кнопку можна намалювати або взяти з бібліотеки.</div></div>
+    <div class="sub" id="s24"><div data-u="evAuto"></div><div class="how"><b>Як це працює</b>Подія може статися й сама, наприклад, коли зміниться тло сцени або звук стане гучнішим. Тоді програма запускається автоматично.</div></div>
+  </section>
+
+  <section id="t3">
+    <h2>Які команди виконує спрайт?</h2>
+    <p class="lead">Дії виконавців на сцені створюють за допомогою команд. Їх об'єднано в групи. У лінійних алгоритмах ці команди слідують одна за одною.</p>
+    <div class="subtabs"><button class="on" data-sub="s31">Рух</button><button data-sub="s32">Вигляд</button><button data-sub="s33">Звук</button><button data-sub="s34">Чекати</button></div>
+    <div class="sub on" id="s31"><div data-u="cmMove"></div><div class="how"><b>Як це працює</b>Команди групи «Рух» переміщують і повертають спрайт. Число в блоці показує, на скільки кроків або градусів.</div>
+      <div class="theory"><div class="tablewrap"><table class="ftable"><tr><th>Команди</th><th>Приклади</th></tr>
+        <tr><td><b>Переміщення</b></td><td>перемістити на 10 кроків; перемістити в x: 0 y: 0; ковзати 1 сек до x: 0 y: 0</td></tr>
+        <tr><td><b>Поворот</b></td><td>поворот на 15 градусів; повернути в напрямку 90</td></tr>
+        <tr><td><b>Обертання</b></td><td>слідувати за вказівником; якщо на межі, відбити; стиль обертання зліва-направо</td></tr></table></div></div></div>
+    <div class="sub" id="s32"><div data-u="cmLook"></div><div class="how"><b>Як це працює</b>Команди групи «Вигляд» змінюють те, що ми бачимо: слова спрайта, його розмір та образ.</div></div>
+    <div class="sub" id="s33"><div data-u="cmSound"></div><div class="how"><b>Як це працює</b>Команди групи «Звук» відтворюють звуки і змінюють гучність. Команда «до кінця» означає, що наступна команда почнеться, коли звук закінчиться.</div></div>
+    <div class="sub" id="s34"><div data-u="cmWait"></div><div class="how"><b>Як це працює</b>Комп'ютер виконує команди дуже швидко, тому око не встигає помітити зміни. Команда «чекати» призупиняє програму на вказану кількість секунд.</div></div>
+  </section>
+
+  <section id="t4">
+    <h2>Де на сцені стоїть спрайт?</h2>
+    <div class="subtabs"><button class="on" data-sub="s41">Координати x і y</button><button data-sub="s42">Змінити чи задати</button></div>
+    <div class="sub on" id="s41"><div data-u="xy"></div><div class="how"><b>Як це працює</b>Місце спрайта показують два числа. Число x - це положення ліворуч або праворуч, число y - вище або нижче. У центрі сцени обидва числа дорівнюють 0.</div>
+      <div class="theory"><div class="facts"><div><b>Знак «+»</b><span>переміщення від центра вгору та праворуч</span></div><div><b>Знак «-»</b><span>переміщення від центра вниз та ліворуч</span></div></div></div></div>
+    <div class="sub" id="s42"><div data-u="chg"></div><div class="how"><b>Як це працює</b>«Змінити x на 50» додає 50 до теперішнього місця, тому спрайт щоразу йде далі. «Задати x 50» ставить спрайт точно в точку 50, де б він не був.</div>
+      <div class="theory"><p>Так само працюють команди <b>змінити y на</b> і <b>задати y</b>, тільки спрайт рухається вгору або вниз.</p></div></div>
+  </section>
+
+  <section id="t5">
+    <h2>Як побудувати лінійний алгоритм?</h2>
+    <div class="subtabs"><button class="on" data-sub="s51">Програма для автобуса</button><button data-sub="s52">Алгоритм із числами</button></div>
+    <div class="sub on" id="s51"><div data-u="bus"></div><div class="how"><b>Як це працює</b>Спочатку подумай, що має зробити герой і в якому порядку. Потім додай блоки один під одним. Після запуску команди виконуються згори вниз, кожна один раз.</div></div>
+    <div class="sub" id="s52"><div data-u="nums"></div><div class="how"><b>Як це працює</b>Кожна команда бере результат попередньої. Якщо поміняти місцями або пропустити команду, результат може бути іншим. Тому в лінійному алгоритмі важливий порядок.</div></div>
+    <div class="theory"><div class="def">Алгоритми з використанням структури слідування називають <dfn>лінійними</dfn>. У таких алгоритмах усі команди виконуються одна за одною.</div></div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- час сцени: секунди в частки ---------- */
+const K = D => {
+  const f = t => t >= D ? 1.01 : +(t / D).toFixed(4);
+  return { D, w: (...p) => p.map(([a, b]) => f(a) + '-' + f(b)).join(','), p: (...p) => p.map(([t, ...v]) => f(t) + ':' + v.join(',')).join('|'), s: p => p.map(([t, x]) => f(t) + ':' + x).join('|'), f };
+};
+const on = w => w ? ` data-on="${w}"` : '';
+const T = (x, y, t, c = 't', a = '') => `<text x="${x}" y="${y}" class="${c}" ${a}>${t}</text>`;
+
+/* ---------- блоки Скретча ---------- */
+const C = { mo: '#3D84E8', lo: '#8A55F0', so: '#BD4DBD', ev: '#D99500', co: '#D27C00' };
+const mc = document.createElement('canvas').getContext('2d');
+const tw = (t, s = 15) => { mc.font = `600 ${s}px "Segoe UI", "Noto Sans", Roboto, Arial, sans-serif`; return mc.measureText(t).width; };
+const v = x => ({ v: String(x) }), d = x => ({ d: x }), FLAG = { f: 1 };
+const flagI = (x, y) => `<path d="M${x} ${y}v20" stroke="#2F7A3A" stroke-width="2.5" stroke-linecap="round"/><path d="M${x} ${y + 1}q5 -4 9 0t9 0v10q-5 4 -9 0t-9 0z" fill="#43B649" stroke="#2F7A3A" stroke-width="1.5"/>`;
+function shape(w, hat) {
+  return (hat ? `M0 4c16-20 64-20 82-4h${w - 86}a4 4 0 0 1 4 4` : `M0 4a4 4 0 0 1 4-4h8c3 0 4 5 7 5h10c3 0 4-5 7-5h${w - 40}a4 4 0 0 1 4 4`)
+    + `v30a4 4 0 0 1-4 4h${-(w - 40)}c-3 0-4 5-7 5h-10c-3 0-4-5-7-5h-8a4 4 0 0 1-4-4z`;
+}
+function block(col, parts, o = {}) {
+  let x = 11, s = '';
+  for (const p of parts) {
+    if (typeof p === 'string') { s += T(x, 24, p, 'bl'); x += tw(p) + 6; }
+    else if (p.f) { s += flagI(x + 2, 9); x += 28; }
+    else if (p.v) { const w = Math.max(30, tw(p.v, 14) + 16); s += `<rect x="${x}" y="6" width="${w}" height="26" rx="13" fill="#fff"/>` + T(x + w / 2, 24, p.v, 'bv'); x += w + 6; }
+    else { const w = tw(p.d, 15) + 30; s += `<rect x="${x}" y="6" width="${w}" height="26" rx="5" fill="#000" fill-opacity=".16"/>` + T(x + 8, 24, p.d, 'bl') + `<path d="M${x + w - 17} 16l5 6 5-6z" fill="#fff"/>`; x += w + 6; }
+  }
+  const w = Math.max(x + 5, 120), path = shape(w, o.hat);
+  return `<path d="${path}" fill="${col}" stroke="#000" stroke-opacity=".28" stroke-width="1"/>` + s + (o.hi ? `<path${on(o.hi)} d="${path}" fill="none" stroke="#F2E205" stroke-width="5"/>` : '');
+}
+/* стос блоків: [колір, частини, коли підсвічено] */
+const stack = (x, y, rows) => rows.map((r, i) => `<g transform="translate(${x} ${y + i * 38})">${block(r[0], r[1], { hat: i === 0 && r[0] === C.ev, hi: r[2] })}</g>`).join('');
+const HAT = [C.ev, ['коли', FLAG, 'натиснуто']];
+
+/* ---------- малюнки (центр у 0,0) ---------- */
+function catArt(pose) {
+  const g = 'url(#gCatO)', mid = '#E8892B', dark = '#B8611A';
+  const eyes = pose === 2 ? `<path d="M-14 -15q5 -6 10 0M4 -15q5 -6 10 0" stroke="#2B2B2B" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    : `<ellipse cx="-9" cy="-15" rx="4.2" ry="5.6" fill="#2B2B2B"/><ellipse cx="9" cy="-15" rx="4.2" ry="5.6" fill="#2B2B2B"/><circle cx="-7.6" cy="-17" r="1.6" fill="#fff"/><circle cx="10.4" cy="-17" r="1.6" fill="#fff"/>`;
+  const paw = pose === 2 ? `<ellipse cx="-26" cy="2" rx="7" ry="11" fill="${g}" transform="rotate(-35 -26 2)"/>` : `<ellipse cx="-17" cy="30" rx="7" ry="6" fill="${mid}"/>`;
+  return `<path d="${pose === 2 ? 'M19 24q24 2 26 -32' : 'M19 28q30 6 27 -18'}" stroke="${mid}" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-11" cy="40" rx="9" ry="5.5" fill="${mid}"/><ellipse cx="11" cy="40" rx="9" ry="5.5" fill="${mid}"/><ellipse cx="0" cy="20" rx="23" ry="21" fill="${g}"/><ellipse cx="0" cy="25" rx="12" ry="13" fill="#FFF0DC" opacity=".9"/>${paw}
+    <path d="M-21 -24L-23 -47L-5 -35z" fill="${g}"/><path d="M21 -24L23 -47L5 -35z" fill="${g}"/><path d="M-18 -28L-19 -41L-9 -34z" fill="#F4A6B4"/><path d="M18 -28L19 -41L9 -34z" fill="#F4A6B4"/>
+    <circle cx="0" cy="-12" r="24" fill="${g}"/><path d="M-6 -34q2 6 0 10M0 -36v10M6 -34q-2 6 0 10" stroke="${dark}" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="-2" rx="11" ry="8" fill="#FFF0DC" opacity=".9"/>${eyes}
+    <path d="M-3 -6h6l-3 3.5z" fill="#E36F86"/><path d="M-5 0q2.5 3 5 0q2.5 3 5 0" stroke="#6B3A1A" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M-12 -3l-15 -3M-12 0l-15 2M12 -3l15 -3M12 0l15 2" stroke="${dark}" stroke-width="1.2" opacity=".7"/>`;
+}
+const CAT = catArt(1), CAT2 = catArt(2);
+const ROBOT = `<rect x="-17" y="-33" width="34" height="9" rx="3" fill="#2F3640"/><rect x="-17" y="24" width="34" height="9" rx="3" fill="#2F3640"/><rect x="-25" y="-26" width="50" height="52" rx="13" fill="url(#gRobot)"/><rect x="5" y="-18" width="13" height="36" rx="5" fill="#1E2A36"/>
+  <circle cx="11.5" cy="-8" r="4" fill="#5CE1FF"/><circle cx="11.5" cy="8" r="4" fill="#5CE1FF"/><circle cx="-11" cy="0" r="6" fill="#F2B705"/><path d="M28 -11l16 11l-16 11z" fill="#C0392B"/>`;
+const BUS = `<rect x="-46" y="-30" width="92" height="46" rx="9" fill="url(#gBus)" stroke="#8A5A00" stroke-width="2"/>${[-39, -19, 1].map(x => `<rect x="${x}" y="-23" width="16" height="17" rx="3" fill="#CFEAFB" stroke="#8A5A00"/>`).join('')}<rect x="23" y="-23" width="17" height="36" rx="3" fill="#CFEAFB" stroke="#8A5A00"/><path d="M-46 3h66" stroke="#C0392B" stroke-width="4"/><circle cx="-25" cy="17" r="9" fill="#2B2B2B"/><circle cx="-25" cy="17" r="3.5" fill="#C9D3CE"/><circle cx="21" cy="17" r="9" fill="#2B2B2B"/><circle cx="21" cy="17" r="3.5" fill="#C9D3CE"/>`;
+const STAR = `<path d="M0 -20L5.9 -8.1L19 -6.2L9.5 3.1L11.8 16.2L0 10L-11.8 16.2L-9.5 3.1L-19 -6.2L-5.9 -8.1z" fill="#F2B705" stroke="#B88300" stroke-width="2" stroke-linejoin="round"/>`;
+const at = (x, y, s, art, a = '') => `<g transform="translate(${x} ${y}) scale(${s})" ${a}>${art}</g>`;
+const mv = (path, s, art, w) => `<g${on(w)}><g data-path="${path}"><g transform="scale(${s})">${art}</g></g></g>`;
+const cursor = path => `<g data-path="${path}"><use href="#cur" width="22" height="31"/></g>`;
+const ring = (x, y, w) => `<circle class="ring"${on(w)} cx="${x}" cy="${y}" r="17" fill="none" stroke="#E08A00" stroke-width="5"/>`;
+function bubble(x, y, t, w) { const b = tw(t, 16) + 26; return `<g class="pop"${on(w)}><g><path d="M${x + 14} ${y + 32}l-8 16 24-16z" fill="#fff" stroke="#8FA096" stroke-width="2"/><rect x="${x}" y="${y}" width="${b}" height="34" rx="15" fill="#fff" stroke="#8FA096" stroke-width="2"/><path d="M${x + 16} ${y + 33}h13" stroke="#fff" stroke-width="4"/>${T(x + b / 2, y + 23, t)}</g></g>`; }
+
+/* ---------- сцена Скретча ---------- */
+const ST = { x: 378, y: 34, w: 332, h: 249 };
+const SX = x => ST.x + ST.w / 2 + x * ST.w / 480, SY = y => ST.y + ST.h / 2 - y * ST.w / 480;
+const stage = (bg = '#fff', press) => (press ? `<rect${on(press)} x="${ST.x + 2}" y="2" width="32" height="29" rx="6" fill="#FFE08A"/>` : '') + flagI(ST.x + 9, 6) + `<path d="M${ST.x + 50} 6h10l7 7v8l-7 7h-10l-7-7v-8z" fill="#D9534A"/><rect x="${ST.x}" y="${ST.y}" width="${ST.w}" height="${ST.h}" rx="8" fill="${bg}" stroke="#9FB0A5" stroke-width="2"/>`;
+
+/* ---------- блок-схема ---------- */
+const oval = (cx, y, w, t, hi) => `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="32" rx="16" fill="#fff" stroke="#1E5E3A" stroke-width="2"/>` + (hi ? `<rect${on(hi)} x="${cx - w / 2}" y="${y}" width="${w}" height="32" rx="16" fill="#FFD84D" stroke="#B88300" stroke-width="3"/>` : '') + T(cx, y + 22, t);
+const box = (cx, y, w, t, hi) => `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="34" rx="4" fill="#fff" stroke="#1E5E3A" stroke-width="2"/>` + (hi ? `<rect${on(hi)} x="${cx - w / 2}" y="${y}" width="${w}" height="34" rx="4" fill="#FFD84D" stroke="#B88300" stroke-width="3"/>` : '') + T(cx, y + 23, t);
+const dia = (cx, cy, rx, ry, t, hi) => { const p = `M${cx - rx} ${cy}L${cx} ${cy - ry}L${cx + rx} ${cy}L${cx} ${cy + ry}z`; return `<path d="${p}" fill="#fff" stroke="#1E5E3A" stroke-width="2"/>` + (hi ? `<path${on(hi)} d="${p}" fill="#FFD84D" stroke="#B88300" stroke-width="3"/>` : '') + T(cx, cy + 6, t); };
+const ar = p => `<path d="${p}" fill="none" stroke="#1E5E3A" stroke-width="2.2" marker-end="url(#arr)"/>`;
+
+const U = {};
+
+U.seq = () => {
+  const k = K(15), w = k.w, c = 160, x = 530;
+  const flow = oval(c, 6, 130, 'Початок', w([.3, 1.3])) + ar(`M${c} 38V54`) + box(c, 56, 250, 'Викопай ямку', w([1.3, 3.6])) + ar(`M${c} 90V104`) + box(c, 106, 250, 'Поклади насінину', w([3.6, 5.8]))
+    + ar(`M${c} 140V154`) + box(c, 156, 250, 'Присип землею', w([5.8, 7.8])) + ar(`M${c} 190V204`) + box(c, 206, 250, 'Полий водою', w([7.8, 10.4])) + ar(`M${c} 240V258`) + oval(c, 260, 130, 'Кінець', w([10.4, 15]));
+  let drops = ''; for (let i = 0; i < 9; i++) { const t = 8.5 + i * .18, dx = x - 22 + (i % 3) * 20; drops += `<g${on(w([t, t + .55]))}><g data-path="${k.p([t, dx, 120], [t + .55, dx - 4, 200])}"><path d="M0 -8q7 9 0 13q-7 -4 0 -13z" fill="#3D8FD9"/></g></g>`; }
+  const pic = `<rect x="350" y="10" width="360" height="290" rx="10" fill="url(#gSky)"/><circle cx="395" cy="50" r="20" fill="url(#gSun)"/><path d="M350 208h360v82a10 10 0 0 1-10 10h-340a10 10 0 0 1-10-10z" fill="#8B5E3C"/><path d="M350 208h360" stroke="#5E9E36" stroke-width="7"/>
+    <path${on(w([2.2, 6.3]))} d="M${x - 46} 204q46 78 92 0z" fill="#55351E"/>
+    <g${on(w([1.4, 3.6]))}><g data-path="${k.p([1.4, x + 40, 90], [2.2, x + 10, 150], [3, x + 60, 110])}"><path d="M0 0l34 -62" stroke="#9B6239" stroke-width="7" stroke-linecap="round"/><path d="M-16 10l22 -20l16 14l-20 30q-16 2 -18 -24z" fill="#8E9AA6" stroke="#55616D" stroke-width="2"/></g></g>
+    <g${on(w([3.7, 6.4]))}><g data-path="${k.p([3.7, x, 80], [5, x, 230])}"><ellipse rx="8" ry="11" fill="#E8C27A" stroke="#8A5A22" stroke-width="2"/></g></g>
+    <path${on(w([6, 15]))} d="M${x - 50} 211q50 -32 100 0v4h-100z" fill="#75492A"/>
+    <g${on(w([7.9, 10.4]))}><g data-path="${k.p([7.9, x + 110, 80], [8.5, x + 50, 92])}"><path d="M-12 -8h46v36h-46z" fill="#3D8FD9"/><path d="M-12 18l-34 -2l-4 -9l10 -2l28 4z" fill="#2E6FA8"/><path d="M34 -4q22 14 0 28" fill="none" stroke="#2E6FA8" stroke-width="6"/><path d="M-8 -8q18 -26 38 0" fill="none" stroke="#2E6FA8" stroke-width="5"/></g></g>${drops}
+    <g transform="translate(${x} 200)"${on(w([10.4, 15]))}><g data-scl="${k.p([10.4, .05], [12.4, 1])}"><path d="M0 0v-78" stroke="#3E8E2E" stroke-width="7"/><path d="M0 -18q-30 -4 -36 -26q30 0 36 26zM0 -30q30 -4 36 -26q-30 0 -36 26z" fill="#5CAD3C"/>${[0, 60, 120, 180, 240, 300].map(a => `<ellipse cx="0" cy="-22" rx="13" ry="20" fill="url(#gPetal)" transform="translate(0 -96) rotate(${a})"/>`).join('')}<circle cx="0" cy="-96" r="13" fill="url(#gSun)"/></g></g>`;
+  return { k, svg: flow + pic, label: 'чотири команди по черзі вирощують квітку', subs: [[0, 'Є порожня грядка. Алгоритм починається.'], [1.3, 'Команда 1: викопай ямку.'], [3.6, 'Команда 2: поклади насінину.'], [5.8, 'Команда 3: присип землею.'], [7.8, 'Команда 4: полий водою.'], [10.4, 'Було: порожня грядка. Стало: квітка.']] };
+};
+
+U.loop = () => {
+  const k = K(16), w = k.w, c = 180, P = [[440, 60], [640, 60], [640, 260], [440, 260], [440, 60]];
+  const t0 = [0, 1, 2, 3].map(i => 1 + i * 2.7), L = t0.map(t => [t, t + 1.3]), R = t0.map(t => [t + 1.3, t + 1.9]), Q = t0.map(t => [t + 1.9, t + 2.7]);
+  const path = [[0, 440, 60]], rot = [[0, 0]], cnt = [[0, 'Ліній: 0']]; let lines = '';
+  t0.forEach((t, i) => { path.push([t, ...P[i]], [t + 1.3, ...P[i + 1]]); rot.push([t + 1.3, i * 90], [t + 1.9, (i + 1) * 90]); cnt.push([t + 1.3, 'Ліній: ' + (i + 1)]); lines += `<line data-line="${P[i]},${P[i + 1]},${k.f(t)},${k.f(t + 1.3)}" stroke="#C8641E" stroke-width="7" stroke-linecap="round"/>`; });
+  const flow = oval(c, 4, 130, 'Початок', w([.2, 1])) + ar(`M${c} 36V54`) + box(c, 56, 210, 'Намалюй лінію', w(...L)) + ar(`M${c} 90V108`) + box(c, 110, 210, 'Повернись на 90°', w(...R)) + ar(`M${c} 144V160`)
+    + dia(c, 202, 100, 40, 'Є 4 лінії?', w(...Q)) + ar(`M${c - 100} 202H34V73H${c - 108}`) + T(56, 194, 'ні') + ar(`M${c} 242V268`) + T(c + 24, 262, 'так') + oval(c, 270, 130, 'Кінець', w([11.8, 16]));
+  return { k, svg: flow + `<rect x="375" y="8" width="335" height="302" rx="10" fill="#FBFDFC" stroke="#C9DDD0" stroke-width="2"/>` + lines + `<g data-path="${k.p(...path)}"><g data-rot="${k.p(...rot)}"><g transform="scale(.8)">${ROBOT}</g></g></g><text x="540" y="168" class="big" data-steps="${k.s(cnt)}"></text>`,
+    label: 'робот малює квадрат, повторюючи дві команди', subs: [[0, 'Робот має намалювати квадрат.'], [1, 'Лінія, поворот, перевірка: ліній ще мало, повторюємо.'], [3.7, 'Друга лінія. Команди ті самі.'], [6.4, 'Третя лінія. Команди ті самі.'], [9.1, 'Четверта лінія. Тепер їх досить.'], [11.8, 'Було: 8 команд підряд. Стало: 2 команди, повторені 4 рази.']] };
+};
+
+U.branch = () => {
+  const k = K(15), w = k.w, c = 180;
+  const flow = oval(c, 8, 200, 'Виходимо надвір', w([.3, 1.5], [7.6, 8.8])) + ar(`M${c} 40V62`) + dia(c, 108, 112, 44, 'Надворі дощ?', w([1.5, 3.5], [8.8, 10.8])) + ar(`M${c - 112} 108H84V206`) + T(64, 150, 'так') + ar(`M${c + 112} 108H276V206`) + T(296, 150, 'ні')
+    + box(84, 208, 158, 'Візьми парасольку', w([3.5, 7.3])) + box(276, 208, 158, 'Одягни окуляри', w([10.8, 15]));
+  const f = `<rect x="385" y="10" width="325" height="300" rx="10"`, ground = `<path d="M385 262h325v38a10 10 0 0 1-10 10h-305a10 10 0 0 1-10-10z" fill="#7DB85B"/>`;
+  let rain = ''; for (let i = 0; i < 11; i++) rain += `<path class="rain" d="M${408 + i * 28} ${100 + (i % 3) * 8}L${396 + i * 28} 262" stroke="#4E88B5" stroke-width="3"/>`;
+  const umb = `<path d="M0 0v98q0 10 -10 8" fill="none" stroke="#5B3A1E" stroke-width="5"/><path d="M-86 4q8 -62 86 -66q78 4 86 66q-14 -14 -28 0q-15 -14 -29 0q-15 -14 -29 0q-15 -14 -29 0q-14 -14 -29 0q-14 -14 -28 0z" fill="#C0392B" stroke="#7E1410" stroke-width="2"/>`;
+  return { k, svg: flow + `<g${on(w([0, 7.4]))}>${f} fill="url(#gGrey)"/>${ground}${rain}<path d="M430 90a26 26 0 0 1 10 -50a40 40 0 0 1 74 -6a32 32 0 0 1 58 10a24 24 0 0 1 12 46z" fill="#6E7F8C"/>${at(548, 222, 1, CAT)}<g class="pop"${on(w([3.6, 7.3]))}><g>${at(592, 152, .95, umb)}</g></g></g>
+    <g${on(w([7.4, 15]))}>${f} fill="url(#gSky)"/>${ground}<circle cx="650" cy="66" r="34" fill="url(#gSun)"/>${at(548, 222, 1, CAT)}<g class="pop"${on(w([10.9, 15]))}><g><circle cx="538" cy="207" r="10" fill="#17261D"/><circle cx="558" cy="207" r="10" fill="#17261D"/><path d="M526 204h44" stroke="#17261D" stroke-width="4"/></g></g></g>`,
+    label: 'залежно від погоди виконується одна з двох команд', subs: [[0, 'Виходимо надвір. Алгоритм ставить запитання.'], [1.5, 'Надворі дощ? Так.'], [3.5, 'Виконується ліва гілка: візьми парасольку.'], [7.4, 'Інший день, той самий алгоритм.'], [8.8, 'Надворі дощ? Ні.'], [10.8, 'Виконується права гілка: одягни окуляри.'], [13, 'Відповідь «так» - парасолька. Відповідь «ні» - окуляри.']] };
+};
+
+/* події: блок із групи «Події» перетягують до програми, потім стається подія */
+function evScene(o) {
+  const k = K(15), w = k.w, groups = [['Рух', C.mo], ['Вигляд', C.lo], ['Звук', C.so], ['Події', C.ev], ['Керування', C.co]], tr = o.trigger;
+  const left = `<rect x="2" y="2" width="366" height="316" rx="8" fill="#F7FAF8" stroke="#C9DDD0" stroke-width="2"/><rect${on(w([1.7, 15]))} x="4" y="186" width="78" height="56" rx="6" fill="#FFF0C2"/>`
+    + groups.map(([n, c], i) => `<circle cx="43" cy="${22 + i * 60}" r="12" fill="${c}"/>` + T(43, 22 + i * 60 + 28, n, 'ts')).join('') + `<path d="M84 4v312M84 108h282" stroke="#C9DDD0" stroke-width="2"/>` + T(226, 130, 'Програма', 'ts');
+  const blocks = `<g transform="translate(92 222) scale(.88)">${block(o.act[0], o.act[1], { hi: w([o.run, o.run + 2]) })}</g><g${on(w([1.9, 15]))}><g data-path="${k.p([0, 92, 48], [3.4, 92, 48], [5, 92, 188.6])}"><g transform="scale(.88)">${block(C.ev, o.hat, { hat: 1, hi: w([7, 8]) })}</g></g></g>`;
+  const cpath = [[0, 250, 290], [1.5, 46, 204], [2.2, 46, 204], [3.2, 140, 70], [3.4, 140, 70], [5, 140, 206], [5.6, 140, 206]]; cpath.push(tr ? [6.9, ...tr] : [6.9, 200, 280]);
+  return { k, svg: left + blocks + stage(o.bg, o.flag && w([7, 8])) + o.pic(k) + ring(43, 202, w([1.6, 2.3])) + (tr ? ring(tr[0] + 4, tr[1] + 3, w([7, 7.7])) : '') + cursor(k.p(...cpath)), label: o.label,
+    subs: [[0, o.s0], [1.6, 'Відкриваємо групу «Події».'], [3.2, 'Перетягуємо блок події до програми.'], [5, 'Блок події став першим.'], [6.9, o.s1], [o.run + .6, o.s2]],
+    todo: [[1.2, 3.2, 'Відкрий групу <b>Події</b>.'], [3.2, 5.8, o.d1], [5.8, 10, o.d2]].map(([a, b, t]) => [w([a, b]), t]) };
+}
+U.evFlag = () => evScene({ hat: ['коли', FLAG, 'натиснуто'], act: [C.mo, ['перемістити на', v(100), 'кроків']], run: 7.6, trigger: [ST.x + 14, 14], flag: 1, label: 'прапорець запускає програму', s0: 'Є команда, але її ніхто не запускає.', s1: 'Натискаємо зелений прапорець.', s2: 'Було: кіт стояв ліворуч. Стало: пройшов 100 кроків.',
+  d1: 'Перетягни блок <b>коли прапорець натиснуто</b> і приєднай його зверху до команди.', d2: 'Натисни зелений прапорець над сценою.', pic: k => mv(k.p([0, SX(-110), SY(-30)], [7.6, SX(-110), SY(-30)], [8.6, SX(-10), SY(-30)]), 1, CAT) });
+U.evKey = () => evScene({ hat: ['коли клавішу', d('пропуск'), 'натиснуто'], act: [C.mo, ['змінити y на', v(50)]], run: 7.4, label: 'клавіша запускає програму', s0: 'Кіт має підстрибнути, коли натиснуть клавішу.', s1: 'Натискаємо клавішу пропуск на клавіатурі.', s2: 'Було: кіт унизу. Стало: після двох натискань кіт вище на 100.',
+  d1: 'Перетягни блок <b>коли клавішу натиснуто</b>, у списку обери клавішу <b>пропуск</b>.', d2: 'Натисни клавішу <b>пропуск</b> на клавіатурі.', pic: k => mv(k.p([0, SX(0), SY(-60)], [7.4, SX(0), SY(-60)], [7.9, SX(0), SY(-10)], [9.6, SX(0), SY(-10)], [10.1, SX(0), SY(40)]), .9, CAT)
+    + `<rect x="444" y="289" width="200" height="28" rx="6" fill="#E9EEEA" stroke="#7C8C82" stroke-width="2"/><rect${on(k.w([7, 7.7], [9.3, 10]))} x="444" y="289" width="200" height="28" rx="6" fill="#FFD84D" stroke="#B88300" stroke-width="3"/>` + T(544, 309, 'пропуск') });
+U.evSprite = () => evScene({ hat: ['коли спрайт натиснуто'], act: [C.lo, ['говорити', v('Починаємо!'), v(2), 'сек']], run: 7.4, trigger: [SX(0), SY(-40)], label: 'натиснення на кнопку запускає програму', s0: 'На сцені є спрайт-кнопка «Грати».', s1: 'Клацаємо на кнопку на сцені.', s2: 'Було: кнопка мовчала. Стало: вона запустила програму.',
+  d1: 'Перетягни блок <b>коли спрайт натиснуто</b> і приєднай його зверху до команди.', d2: 'Клацни на кнопку <b>Грати</b> на сцені.', pic: k => `<rect x="${SX(-75)}" y="${SY(-8)}" width="104" height="46" rx="12" fill="#2E8B57" stroke="#1E5E3A" stroke-width="3"/>` + T(SX(0), SY(-8) + 30, 'Грати', 't', 'style="fill:#fff;font-size:20px"') + bubble(SX(20), SY(90), 'Починаємо!', k.w([7.5, 15])) });
+U.evAuto = () => evScene({ hat: ['коли тло зміниться на', d('ніч')], act: [C.lo, ['говорити', v('Добраніч!'), v(2), 'сек']], run: 7.8, bg: 'url(#gSky)', label: 'зміна тла запускає програму', s0: 'На сцені день.', s1: 'Тло змінилося на «ніч». Нічого не натискаємо.', s2: 'Було: день, кіт мовчав. Стало: ніч, кіт говорить.',
+  d1: 'Перетягни блок <b>коли тло зміниться на</b>, у списку обери тло <b>ніч</b>.', d2: 'Далі нічого натискати не треба: програма запуститься, коли зміниться тло.', pic: k => `<circle${on(k.w([0, 7]))} cx="660" cy="74" r="22" fill="url(#gSun)"/><g${on(k.w([7, 15]))}><rect x="${ST.x + 1}" y="${ST.y + 1}" width="${ST.w - 2}" height="${ST.h - 2}" rx="7" fill="url(#gNight)"/><path d="M660 52a24 24 0 1 0 18 34a20 20 0 0 1 -18 -34z" fill="#FFF3C0"/>${[[410, 70], [470, 100], [560, 62], [610, 120]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/>`).join('')}</g>` + at(SX(-40), SY(-70), 1, CAT) + bubble(SX(0), SY(35), 'Добраніч!', k.w([7.9, 15])) });
+
+/* команди */
+U.cmMove = () => {
+  const k = K(14), w = k.w;
+  return { k, svg: stack(6, 70, [[...HAT, w([.6, 1.8])], [C.mo, ['перемістити на', v(120), 'кроків'], w([1.8, 4.2])], [C.mo, ['поворот ↻ на', v(90), 'градусів'], w([4.2, 6.6])], [C.mo, ['ковзати', v(2), 'сек до x:', v(0), 'y:', v(0)], w([6.6, 9.6])]]) + stage('#fff', w([.6, 1.6]))
+    + `<path d="M${SX(-10)} ${SY(0)}h14M${SX(0)} ${SY(10)}v14" stroke="#9FB0A5" stroke-width="2"/>` + `<g data-path="${k.p([0, SX(-160), SY(90)], [2.2, SX(-160), SY(90)], [3.6, SX(-40), SY(90)], [7, SX(-40), SY(90)], [9, SX(0), SY(0)])}"><g data-rot="${k.p([0, 0], [4.6, 0], [5.8, 90])}"><g transform="scale(.8)">${ROBOT}</g></g></g>`,
+    label: 'робот переміщується, повертається і ковзає в центр', subs: [[0, 'Запускаємо програму прапорцем.'], [1.8, 'Переміщення: робот проходить 120 кроків.'], [4.2, 'Поворот: робот повертається на 90 градусів.'], [6.6, 'Ковзання: робот плавно їде в центр сцени.'], [9.8, 'Було: робот ліворуч угорі. Стало: робот у центрі.']] };
+};
+U.cmLook = () => {
+  const k = K(14), w = k.w, x = SX(-20), y = SY(-50);
+  return { k, svg: stack(6, 70, [[...HAT, w([.6, 1.8])], [C.lo, ['говорити', v('Привіт!'), v(2), 'сек'], w([1.8, 4.6])], [C.lo, ['змінити розмір на', v(50)], w([4.6, 7.2])], [C.lo, ['наступний образ'], w([7.2, 9.8])]]) + stage('#fff', w([.6, 1.6]))
+    + `<g transform="translate(${x} ${y})"><g data-scl="${k.p([0, .9], [5, .9], [6, 1.35])}"><g${on(w([0, 7.6]))}>${CAT}</g><g${on(w([7.6, 14]))}>${CAT2}</g></g></g>` + bubble(SX(20), SY(100), 'Привіт!', w([2, 4.4])),
+    label: 'кіт говорить, збільшується і змінює образ', subs: [[0, 'Запускаємо програму прапорцем.'], [1.8, 'Кіт говорить «Привіт!» 2 секунди.'], [4.6, 'Розмір збільшився на 50.'], [7.2, 'Кіт змінив образ.'], [9.8, 'Було: звичайний кіт. Стало: більший кіт в іншому образі.']] };
+};
+U.cmSound = () => {
+  const k = K(13), w = k.w, x = SX(-60), y = SY(-40);
+  const wave = (n, on1, sw) => { let s = ''; for (let i = 0; i < n; i++) s += `<path${on(w([on1 + i * .25, on1 + 1.9]))} d="M${x + 50 + i * 26} ${y - 34 - i * 12}q${18 + i * 5} ${24 + i * 12} 0 ${48 + i * 24}" fill="none" stroke="#BD4DBD" stroke-width="${sw}" stroke-linecap="round"/>`; return s; };
+  return { k, svg: stack(6, 70, [[...HAT, w([.6, 1.8])], [C.so, ['відтворити звук', d('Meow'), 'до кінця'], w([1.8, 4.4])], [C.so, ['змінити гучність на', v(-70)], w([4.4, 6.6])], [C.so, ['відтворити звук', d('Meow'), 'до кінця'], w([6.6, 9.2])]]) + stage('#fff', w([.6, 1.6])) + at(x, y, 1.1, CAT) + wave(5, 2, 7) + wave(2, 6.8, 3)
+    + bubble(SX(20), SY(150), 'Няв!', w([2, 4.2])) + `<text x="${SX(70)}" y="${SY(-150)}" class="t" data-steps="${k.s([[0, 'Гучність: 100'], [5, 'Гучність: 30']])}"></text>`,
+    label: 'кіт нявкає гучно, потім тихо', subs: [[0, 'Запускаємо програму прапорцем.'], [1.8, 'Кіт нявкає гучно. Програма чекає, поки звук закінчиться.'], [4.4, 'Гучність зменшилася на 70.'], [6.6, 'Кіт нявкає ще раз, тепер тихо.'], [9.2, 'Було: гучність 100. Стало: гучність 30.']] };
+};
+U.cmWait = () => {
+  const k = K(15), w = k.w;
+  const light = (x, st) => `<rect x="${x}" y="98" width="66" height="178" rx="16" fill="#2B3036"/>` + [['#E23B2E', 0], ['#F2B705', 1], ['#2FB457', 2]].map(([c, i]) => `<circle cx="${x + 33}" cy="${128 + i * 59}" r="22" fill="#4A525B"/><circle${on(w(st[i]))} cx="${x + 33}" cy="${128 + i * 59}" r="22" fill="${c}"/>`).join('');
+  const N = h => [C.lo, ['наступний образ'], h], Wt = h => [C.co, ['чекати', v(3), 'секунд'], h];
+  return { k, svg: `<path d="M350 10v300" stroke="#C9DDD0" stroke-width="2"/>` + T(165, 26, 'Без команди «чекати»') + T(535, 26, 'З командою «чекати»')
+    + stack(8, 70, [[...HAT, w([1, 2])], N(w([2, 2.15])), N(w([2.15, 2.3]))]) + light(246, [[0, 2], [2, 2.05], [2.1, 15]])
+    + stack(372, 70, [[...HAT, w([1, 2])], Wt(w([2, 5])), N(w([5, 5.6])), Wt(w([5.6, 8.6])), N(w([8.6, 9.4]))]) + light(622, [[0, 5], [5, 8.6], [8.6, 15]]),
+    label: 'два світлофори: без паузи і з паузою', subs: [[0, 'Два світлофори мають перейти від червоного до зеленого.'], [2, 'Ліворуч одразу зелене: жовтого ніхто не помітив.'], [3.4, 'Праворуч програма чекає 3 секунди.'], [5, 'Праворуч жовте світло, і знову пауза 3 секунди.'], [8.6, 'Тепер і праворуч зелене.'], [10.5, 'Без «чекати» видно лише зелений колір, з «чекати» - кожен.']] };
+};
+
+/* координати */
+U.xy = () => {
+  const k = K(17), w = k.w, X = x => 225 + x * .86, Y = y => 162 - y * .86;
+  const P = [[0, 0, 0], [1.2, 0, 0], [3, 150, 0], [4, 150, 0], [5.6, 150, 100], [6.6, 150, 100], [8.8, -150, 100], [9.8, -150, 100], [11.8, -150, -100], [13, -150, -100], [14.6, 0, 0]];
+  const lab = (x, y, t) => T(x, y, t, 'ts');
+  return { k, svg: `<rect x="${X(-240)}" y="${Y(180)}" width="${480 * .86}" height="${360 * .86}" rx="6" fill="#fff" stroke="#9FB0A5" stroke-width="2"/>` + [-200, -100, 100, 200].map(x => `<path d="M${X(x)} ${Y(180)}V${Y(-180)}" stroke="#E2EBE5"/>` + lab(X(x), Y(0) + 17, x)).join('') + [-100, 100].map(y => `<path d="M${X(-240)} ${Y(y)}H${X(240)}" stroke="#E2EBE5"/>` + lab(X(0) - 20, Y(y) + 5, y)).join('')
+    + `<path d="M${X(-240)} ${Y(0)}H${X(240)}" stroke="#1F66C1" stroke-width="2.5"/><path d="M${X(0)} ${Y(180)}V${Y(-180)}" stroke="#C8641E" stroke-width="2.5"/>` + T(X(228), Y(0) - 8, 'x', 't', 'style="fill:#1F66C1"') + T(X(0) + 14, Y(162), 'y', 't', 'style="fill:#C8641E"')
+    + mv(k.p(...P.map(([t, x, y]) => [t, X(x), Y(y)])), .95, STAR)
+    + `<text x="478" y="60" class="num" style="fill:#1F66C1">x: <tspan data-num="${k.p(...P.map(([t, x]) => [t, x]))}"></tspan></text><text x="478" y="108" class="num" style="fill:#C8641E">y: <tspan data-num="${k.p(...P.map(([t, x, y]) => [t, y]))}"></tspan></text>`
+    + [['праворуч: x більшає', [1.2, 3.6]], ['вгору: y більшає', [4, 6.2]], ['ліворуч: x меншає', [6.6, 9.4]], ['вниз: y меншає', [9.8, 12.4]]].map(([t, h], i) => `<rect${on(w(h))} x="468" y="${140 + i * 42}" width="242" height="34" rx="8" fill="#FFE9A0"/>` + T(480, 163 + i * 42, t, 'tl')).join(''),
+    label: 'зірка рухається сценою, числа x та y змінюються', subs: [[0, 'Зірка в центрі сцени: x: 0, y: 0.'], [1.2, 'Їде праворуч: змінюється лише x.'], [4, 'Піднімається вгору: змінюється лише y.'], [6.6, 'Їде ліворуч: x стає від\'ємним.'], [9.8, 'Опускається вниз: y стає від\'ємним.'], [13, 'Повертається в центр: знову x: 0, y: 0.']] };
+};
+U.chg = () => {
+  const k = K(15), w = k.w, X = x => 360 + x * 2, ts = [2, 5, 8];
+  const row = (y, parts, pos) => `<g transform="translate(26 ${y - 78})">${block(C.mo, parts, { hi: w(...ts.map(t => [t, t + 1.2])) })}</g><path d="M50 ${y + 22}H690" stroke="#1F66C1" stroke-width="2.5"/>` + [-150, -100, -50, 0, 50, 100, 150].map(x => `<path d="M${X(x)} ${y + 16}v12" stroke="#1F66C1" stroke-width="2.5"/>` + T(X(x), y + 45, x, 'ts')).join('')
+    + mv(k.p([0, X(-50), y], ...ts.flatMap((t, i) => [[t + .2, X(i ? pos[i - 1] : -50), y], [t + 1.2, X(pos[i]), y]])), .95, STAR);
+  return { k, svg: row(104, ['змінити x на', v(50)], [0, 50, 100]) + row(264, ['задати x', v(50)], [50, 50, 50]) + `<path d="M20 162h680" stroke="#C9DDD0" stroke-width="2"/><text x="610" y="50" class="t" data-steps="${k.s([[0, 'Запусків: 0'], [2, 'Запусків: 1'], [5, 'Запусків: 2'], [8, 'Запусків: 3']])}"></text>`,
+    label: 'порівняння команд змінити x і задати x', subs: [[0, 'Обидві зірки стоять у точці x: -50.'], [2, 'Запуск 1. Верхня зірка: -50 + 50 = 0. Нижня одразу в точці 50.'], [5, 'Запуск 2. Верхня зірка: 0 + 50 = 50. Нижня залишилася в точці 50.'], [8, 'Запуск 3. Верхня зірка: 50 + 50 = 100. Нижня знову в точці 50.'], [11, 'Було: обидві в точці -50. Стало: верхня в точці 100, нижня в точці 50.']] };
+};
+
+/* побудова програми */
+U.bus = () => {
+  const k = K(22), w = k.w, y = SY(-66);
+  const R = [[...HAT, [10.6, 11.6]], [C.mo, ['перемістити в x:', v(-170), 'y:', v(-60)], [11.6, 12.4]], [C.mo, ['ковзати', v(2), 'сек до x:', v(0), 'y:', v(-60)], [12.4, 14.4]], [C.co, ['чекати', v(2), 'секунд'], [14.4, 16.4]], [C.mo, ['ковзати', v(2), 'сек до x:', v(170), 'y:', v(-60)], [16.4, 18.4]]];
+  const c = [[0, 250, 300]]; let b = '';
+  R.forEach((r, i) => { const t = .8 + i * 1.8, Y = 40 + i * 38; b += `<g${on(w([t, 22]))}><g data-path="${k.p([0, 60, 262], [t + .3, 60, 262], [t + 1.4, 8, Y])}">${block(r[0], r[1], { hat: !i, hi: w(r[2]) })}</g></g>`; c.push([t, 120, 286], [t + .3, 120, 286], [t + 1.4, 68, Y + 24]); });
+  c.push([10.4, ST.x + 14, 14], [11.4, ST.x + 14, 14], [12.4, 340, 300]);
+  const road = `<path d="M${ST.x + 1} ${y + 12}h${ST.w - 2}v${SY(-180) - y - 20}a7 7 0 0 1-7 7h${-(ST.w - 16)}a7 7 0 0 1-7-7z" fill="#6B747C"/><path d="M${ST.x + 12} ${y + 40}h${ST.w - 24}" stroke="#fff" stroke-width="4" stroke-dasharray="22 16"/><path d="M${SX(0)} ${y + 10}v-92" stroke="#4F6357" stroke-width="5"/><rect x="${SX(0) - 40}" y="${y - 106}" width="80" height="28" rx="5" fill="#1F66C1"/>` + T(SX(0), y - 86, 'Зупинка', 't', 'style="fill:#fff"');
+  return { k, svg: stage('url(#gSky)', w([10.5, 11.6])) + road + mv(k.p([0, SX(-170), y], [12.4, SX(-170), y], [14.4, SX(0), y], [16.4, SX(0), y], [18.4, SX(170), y]), .92, BUS) + b + ring(ST.x + 18, 17, w([10.5, 11.2])) + cursor(k.p(...c)),
+    label: 'програму для автобуса складають із блоків і запускають', subs: [[0, 'Завдання: автобус їде до зупинки, чекає 2 секунди і їде далі.'], [.8, 'Перший блок - подія.'], [2.6, 'Ставимо автобус на початок дороги.'], [4.4, 'Автобус їде до зупинки.'], [6.2, 'Автобус чекає пасажирів.'], [8, 'Автобус їде далі.'], [10.2, 'Програма готова. Запускаємо її прапорцем.'], [12.4, 'Автобус їде до зупинки.'], [14.4, 'Чекає 2 секунди.'], [16.4, 'Їде далі.'], [18.6, 'Було: x: -170, початок дороги. Стало: x: 170, кінець дороги.']],
+    todo: [[[.8, 2.6], 'У групі <b>Події</b> візьми блок <b>коли прапорець натиснуто</b>.'], [[2.6, 6.2], 'З групи <b>Рух</b> додай блоки <b>перемістити в x, y</b> і <b>ковзати</b>.'], [[6.2, 8], 'З групи <b>Керування</b> додай блок <b>чекати</b>.'], [[8, 10.2], 'Ще раз додай блок <b>ковзати</b> і зміни число x.'], [[10.2, 18.6], 'Натисни зелений прапорець і перевір, чи все правильно.']].map(([a, t]) => [w(a), t]) };
+};
+U.nums = () => {
+  const k = K(18), w = k.w, A = [['Знайти суму чисел 2 і 5.', '2 + 5 = 7'], ['Додати до отриманої суми число 4.', '7 + 4 = 11'], ['Додати до отриманої суми число 5.', '11 + 5 = 16'], ['Додати до отриманої суми число 8.', '16 + 8 = 24'], ['Відняти від отриманої суми число 14.', '24 - 14 = 10'], ['Повідомити результат.', 'Результат: 10']];
+  return { k, svg: A.map(([t, r], i) => { const y = 12 + i * 50, a = .8 + i * 2.2; return `<rect x="10" y="${y}" width="390" height="40" rx="5" fill="#fff" stroke="#1E5E3A" stroke-width="2"/><rect${on(w([a, a + 2.2]))} x="10" y="${y}" width="390" height="40" rx="5" fill="#FFD84D" stroke="#B88300" stroke-width="3"/>` + T(24, y + 26, `${i + 1}. ${t}`, 'tl', 'style="font-size:18px"') + (i < 5 ? ar(`M205 ${y + 40}v9`) : '') + `<g class="pop"${on(w([a + .5, 18]))}><g>${T(560, y + 28, r, 'big')}</g></g>`; }).join(''),
+    label: 'шість команд із числами виконуються по черзі', subs: [[0, 'Шість команд виконуються по черзі.'], [.8, 'Перша команда: 7.'], [3, 'Беремо 7 і додаємо 4.'], [5.2, 'Беремо 11 і додаємо 5.'], [7.4, 'Беремо 16 і додаємо 8.'], [9.6, 'Беремо 24 і віднімаємо 14.'], [11.8, 'Остання команда: повідомляємо результат.'], [14, 'Було: числа 2 і 5. Стало: результат 10.']] };
+};
+
+/* ---------- рушій сцен ---------- */
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+const wins = s => s.split(',').map(w => w.match(/^([\d.]+)-([\d.]+)$/).slice(1).map(Number));
+const keys = s => s.split('|').map(p => { const i = p.indexOf(':'); return [+p.slice(0, i), p.slice(i + 1).split(',').map(Number)]; });
+function at2(pts, f) {
+  let cur = pts[0][1];
+  for (let i = 0; i < pts.length; i++) {
+    if (f < pts[i][0]) break;
+    cur = pts[i][1]; const n = pts[i + 1];
+    if (n && f < n[0]) { const k = ease((f - pts[i][0]) / (n[0] - pts[i][0])); cur = cur.map((a, j) => a + (n[1][j] - a) * k); }
+  }
+  return cur;
+}
+function prep(u) {
+  if (u._p) return u._p;
+  const q = (a, fn) => [...u.querySelectorAll(`[data-${a}]`)].map(e => [e, fn(e.dataset[a])]);
+  return u._p = { st: q('steps', s => s.split('|').map(p => { const i = p.indexOf(':'); return [+p.slice(0, i), p.slice(i + 1)]; })), on: q('on', wins), hi: q('hi', wins), path: q('path', keys), rot: q('rot', keys), scl: q('scl', keys), num: q('num', keys), line: q('line', s => s.split(',').map(Number)) };
+}
+function apply(u, f) {
+  const P = prep(u), inW = w => w.some(([a, b]) => f >= a && f < b);
+  P.st.forEach(([e, s]) => { let t = ''; for (const [a, x] of s) if (f >= a) t = x; if (e.textContent !== t) e.textContent = t; });
+  P.on.forEach(([e, w]) => e.classList.toggle('vis', inW(w)));
+  P.hi.forEach(([e, w]) => e.classList.toggle('hi', inW(w)));
+  P.path.forEach(([e, p]) => { const [x, y] = at2(p, f); e.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); });
+  P.rot.forEach(([e, p]) => e.setAttribute('transform', `rotate(${at2(p, f)[0].toFixed(1)})`));
+  P.scl.forEach(([e, p]) => e.setAttribute('transform', `scale(${at2(p, f)[0].toFixed(3)})`));
+  P.num.forEach(([e, p]) => { const t = String(Math.round(at2(p, f)[0]) || 0); if (e.textContent !== t) e.textContent = t; });
+  P.line.forEach(([e, [x1, y1, x2, y2, a, b]]) => { const k = f <= a ? 0 : f >= b ? 1 : ease((f - a) / (b - a)); e.setAttribute('x1', x1); e.setAttribute('y1', y1); e.setAttribute('x2', x1 + (x2 - x1) * k); e.setAttribute('y2', y1 + (y2 - y1) * k); e.style.opacity = k ? 1 : 0; });
+}
+const units = $$('[data-u]').map(u => {
+  const o = U[u.dataset.u](), k = o.k;
+  u.className = 'unit'; u._d = k.D * 1000; u._t0 = 0;
+  u.innerHTML = `<div class="scene"><svg viewBox="0 0 720 320" role="img" aria-label="Анімація: ${o.label}">${o.svg}</svg></div><p class="subs" data-steps="${k.s(o.subs)}"></p>`
+    + (o.todo ? `<h3 class="dohead">Що натиснути</h3><ol class="do">${o.todo.map(([w, t]) => `<li data-hi="${w}">${t}</li>`).join('')}</ol>` : '');
+  return u;
+});
+function frameAll() { const now = performance.now(); for (const u of units) if (u.offsetParent) apply(u, reduce ? .95 : window.__f != null ? window.__f : ((now - u._t0) % u._d) / u._d); }
+function loop() { frameAll(); requestAnimationFrame(loop); }
+setInterval(frameAll, 250);
+function startScenes() { const now = performance.now(); units.forEach(u => { if (u.offsetParent) u._t0 = now; }); frameAll(); }
+
+/* ---------- вкладки ---------- */
+function openTab(id) {
+  $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
+  $$('main > section').forEach(s => s.classList.toggle('on', s.id === id));
+  const b = $(`nav button[data-tab="${id}"]`); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  window.scrollTo({ top: 0 }); startScenes();
+}
+$$('nav button').forEach(b => b.onclick = () => openTab(b.dataset.tab));
+$$('[data-go]').forEach(b => b.onclick = () => openTab(b.dataset.go));
+$$('.subtabs button').forEach(b => b.onclick = () => {
+  const s = b.closest('section');
+  s.querySelectorAll('.subtabs button').forEach(x => x.classList.toggle('on', x === b));
+  s.querySelectorAll(':scope > .sub').forEach(x => x.classList.toggle('on', x.id === b.dataset.sub));
+  startScenes();
+});
+startScenes(); loop();
+</script>
+</body>
+</html>
