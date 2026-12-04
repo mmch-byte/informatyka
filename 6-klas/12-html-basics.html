@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мова розмітки тексту. Прості вебресурси</title>
+<style>
+  :root {
+    --forest: #1E5E3A; --leaf: #2E8B57; --paper: #F2F8F4; --bench: #E2EFE6; --ink: #17261D;
+    --sun: #F2B705; --red: #C0392B; --muted: #4F6357; --line: #C9DDD0;
+    --blue: #1F66C1; --leaf-soft: #E3F3EA; --sun-soft: #FFF4CC; --orange: #C8641E;
+    --display: "Bahnschrift", "DIN Alternate", "Segoe UI Semibold", "Arial Narrow", sans-serif;
+    --text: "Segoe UI", "Noto Sans", Roboto, Arial, sans-serif;
+    --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); font-size: 20px; line-height: 1.5; }
+  :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  /* ---------- шапка-плівка ---------- */
+  header { background: var(--forest); color: #fff; }
+  .title { max-width: 1060px; margin: 0 auto; padding: 22px 20px 6px; display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+  .title h1 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 2.1rem; line-height: 1.1; letter-spacing: -.01em; }
+  .title span { font-family: var(--display); color: #A8D5B8; font-size: 1.05rem; }
+  .strip { position: relative; padding: 22px 0; overflow-x: auto; scrollbar-width: thin; }
+  .strip::before, .strip::after { content: ""; position: absolute; left: 0; right: 0; height: 10px;
+    background: radial-gradient(circle at 9px 5px, var(--paper) 3.2px, transparent 3.6px) 0 0 / 22px 10px repeat-x; min-width: 1200px; }
+  .strip::before { top: 6px; } .strip::after { bottom: 6px; }
+  nav { display: flex; gap: 10px; max-width: 1060px; margin: 0 auto; padding: 0 20px; min-width: max-content; }
+  nav button { font: inherit; cursor: pointer; border: 0; padding: 8px 8px 10px; flex: 1 1 0; min-width: 130px; text-align: left;
+    background: #163F28; color: #CFE6D7; border-radius: 4px; display: flex; flex-direction: column; gap: 8px; }
+  nav .thumb { position: relative; height: 70px; border-radius: 2px; overflow: hidden; background: #0F2E1C; display: grid; place-items: center; font-size: 2.2rem; }
+  nav .thumb.tx { font: 700 1.25rem var(--mono); color: #A8D5B8; }
+  nav .cap { display: flex; gap: 8px; align-items: baseline; font-size: .84rem; line-height: 1.25; }
+  nav .cap b { font-family: var(--display); color: var(--sun); font-weight: 600; }
+  nav button.on { background: var(--paper); color: var(--ink); }
+  nav button.on .cap b { color: var(--leaf); }
+  nav button:not(.on) .thumb { opacity: .8; }
+  nav button:not(.on):hover { background: #1F5536; }
+
+  /* ---------- загальне ---------- */
+  main { max-width: 1060px; margin: 0 auto; padding: 30px 20px 60px; }
+  section { display: none; } section.on { display: block; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 1.8rem; line-height: 1.15; color: var(--forest); margin: 0 0 12px; }
+  h3 { font-family: var(--display); font-weight: 600; font-size: 1.2rem; color: var(--forest); margin: 0 0 8px; }
+  p { margin: 0 0 10px; max-width: 72ch; }
+  .lead { font-size: 1.08rem; }
+  dfn { font-style: normal; font-weight: 700; color: var(--forest); }
+  .def { margin: 14px 0; padding: 12px 18px; background: #fff; border-radius: 6px; max-width: 76ch; box-shadow: inset 4px 0 0 var(--leaf); }
+  .btn { font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 6px 14px;
+    border: 2px solid var(--leaf); background: #fff; color: var(--forest); }
+  .btn:hover { background: #E6F3EA; }
+  .theory { margin-top: 22px; }
+  .hint { margin: 0 0 12px; color: var(--muted); font-size: .92rem; }
+  .ext { font: 700 .95em var(--mono); color: var(--blue); }
+  .qa { margin: 8px 0 0; }
+  .qa .ans { margin-top: 8px; padding: 8px 14px; background: #fff; border-radius: 8px; box-shadow: inset 4px 0 0 var(--sun); max-width: 76ch; }
+
+  /* цілі */
+  .goals { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--forest); max-width: 860px; }
+  .goals li { border-bottom: 1px solid var(--line); }
+  .goals button { font: inherit; width: 100%; display: grid; grid-template-columns: 70px 1fr auto; gap: 16px; align-items: center;
+    padding: 14px 6px; background: none; border: 0; text-align: left; cursor: pointer; color: var(--ink); }
+  .goals button:hover { background: #E6F3EA; }
+  .goals .ico { font-size: 2.2rem; text-align: center; }
+  .goals .gtxt { font-size: 1.1rem; }
+  .goals .go { font-family: var(--display); color: var(--leaf); font-weight: 600; white-space: nowrap; }
+
+  /* факти в колонках */
+  .facts { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 14px 0; max-width: 980px; margin-top: 10px; }
+  .facts > div { padding: 2px 20px; border-left: 3px solid var(--leaf); }
+  .facts > div > b { display: block; font-family: var(--display); font-weight: 600; color: var(--forest); font-size: 1.05rem; margin-bottom: 2px; }
+  .facts span { font-size: .93rem; }
+
+  /* список з лініями */
+  .lines { list-style: none; margin: 8px 0 0; padding: 0; border-top: 2px solid var(--forest); max-width: 900px;
+    display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  .lines li { border-bottom: 1px solid var(--line); padding: 8px 4px; font-size: .98rem; display: flex; gap: 10px; align-items: baseline; }
+  .lines li i { font-style: normal; font-size: 1.2rem; }
+
+  /* підсторінки */
+  .subtabs { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 14px; border-bottom: 2px solid var(--leaf); }
+  .subtabs button { font: 600 .98rem var(--display); cursor: pointer; border: 0; background: transparent; color: var(--muted);
+    padding: 8px 16px; border-radius: 8px 8px 0 0; margin-bottom: -2px; border-bottom: 2px solid transparent; }
+  .subtabs button:hover { color: var(--forest); background: #D5E8DC; }
+  .subtabs button.on { background: var(--leaf); color: #fff; border-bottom-color: var(--leaf); }
+  .sub { display: none; } .sub.on { display: block; }
+
+  /* таблиці */
+  .tablewrap { overflow-x: auto; max-width: 100%; }
+  .ftable { border-collapse: collapse; width: 100%; max-width: 820px; margin: 6px 0 4px; font-size: .92rem; background: #fff; }
+  .ftable th { text-align: left; font-family: var(--display); font-weight: 600; color: #fff; background: var(--forest); padding: 7px 12px; }
+  .ftable td { padding: 6px 12px; border-bottom: 1px solid var(--line); }
+  .ftable td.code { font: 700 1rem var(--mono); color: var(--blue); }
+
+  /* надмірність */
+  .redund { display: grid; gap: 8px; max-width: 760px; margin-top: 8px; }
+  .rrow { display: grid; grid-template-columns: 130px 1fr; gap: 12px; align-items: center; font-size: .95rem; }
+  .rbar { height: 22px; border-radius: 4px; background: var(--leaf); }
+
+  /* ---------- сцени-анімації ---------- */
+  .scene { --d: 12s; position: relative; border-radius: 14px; padding: 14px; margin: 4px 0 0;
+    background:
+      linear-gradient(var(--sun), var(--sun)) left 8px top 8px / 28px 4px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) left 8px top 8px / 4px 28px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) right 8px top 8px / 28px 4px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) right 8px top 8px / 4px 28px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) left 8px bottom 8px / 28px 4px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) left 8px bottom 8px / 4px 28px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) right 8px bottom 8px / 28px 4px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) right 8px bottom 8px / 4px 28px no-repeat,
+      #fff; }
+  .scene svg { display: block; width: 100%; height: auto; max-height: 420px; font-family: var(--text); overflow: visible; }
+  .scene .lbl { font: 600 15px var(--text); fill: var(--ink); text-anchor: middle; }
+  .scene .lblm { font: 700 15px var(--mono); fill: var(--forest); text-anchor: middle; }
+  .scene .big { font: 600 26px var(--display); fill: var(--forest); text-anchor: middle; }
+  .subs { min-height: 1.7em; margin: 10px 0 0; text-align: center; font: 600 1.08rem var(--display); color: var(--forest); transition: opacity .25s; }
+  .how { margin: 14px 0 0; padding: 12px 18px; background: var(--bench); border-radius: 12px; max-width: 900px; }
+  .how b { font-family: var(--display); color: var(--forest); display: block; margin-bottom: 2px; }
+
+
+  /* покрокові сцени (керує JS) */
+  .scene [data-on] { opacity: 0; transition: opacity .3s; }
+  .scene [data-on].vis { opacity: 1; }
+  .scene .pop > * , .scene .ring { transform-box: fill-box; transform-origin: center; }
+  .scene .pop > * { transform: scale(.6); transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+  .scene .pop.vis > * { transform: scale(1); }
+  .scene .ring.vis { animation: ring .7s ease-out forwards; }
+  @keyframes ring { 0% { opacity: .95; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.8); } }
+  .rain { stroke-dasharray: 12 14; animation: rain .7s linear infinite; }
+  @keyframes rain { to { stroke-dashoffset: -26; } }
+  .scene .t { font: 600 16px var(--text); fill: var(--ink); text-anchor: middle; }
+  .scene .tl { font: 16px var(--text); fill: var(--ink); }
+  .scene .ts { font: 600 13px var(--text); fill: var(--muted); text-anchor: middle; }
+  .scene .num { font: 700 34px var(--mono); fill: var(--forest); }
+  .scene .bl { font: 600 15px "Segoe UI", "Noto Sans", Roboto, Arial, sans-serif; fill: #fff; }
+  .scene .bv { font: 600 14px "Segoe UI", "Noto Sans", Roboto, Arial, sans-serif; fill: #3B4252; text-anchor: middle; }
+  .dohead { margin: 16px 0 6px; }
+  ol.do { margin: 0; padding: 0; list-style: none; counter-reset: st; max-width: 900px; }
+  ol.do li { counter-increment: st; position: relative; padding: 6px 12px 6px 48px; border-radius: 8px; transition: background .3s; }
+  ol.do li::before { content: counter(st); position: absolute; left: 12px; top: 6px; width: 1.6em; height: 1.6em; display: grid; place-items: center; border-radius: 50%;
+    background: var(--bench); color: var(--forest); font: 600 .9rem var(--display); transition: background .3s, color .3s; }
+  ol.do li.hi { background: var(--sun-soft); }
+  ol.do li.hi::before { background: var(--sun); color: var(--ink); }
+  .how { white-space: normal; }
+
+  @media (max-width: 860px) { .facts { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) {
+    html, body { font-size: 17px; }
+    .title h1 { font-size: 1.45rem; }
+    nav button { min-width: 108px; } nav .thumb { height: 52px; font-size: 1.7rem; }
+    main { padding: 22px 12px 50px; }
+    .scene { padding: 10px 6px; }
+    .goals button { grid-template-columns: 44px 1fr; } .goals .go { display: none; }
+    .subtabs button { padding: 7px 10px; font-size: .9rem; }
+    .ftable { font-size: .82rem; } .ftable th, .ftable td { padding: 5px 7px; }
+    .subs { font-size: .95rem; min-height: 4.4em; }
+    ol.do li { padding: 5px 6px 5px 40px; font-size: .95rem; } ol.do li::before { left: 6px; top: 5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene .ring { display: none; } .rain { animation: none; }
+    .scene [data-on], .scene .pop > * { transition: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9D8F3"/><stop offset="1" stop-color="#F1F9FD"/></linearGradient>
+    <linearGradient id="gWall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9DCC3"/><stop offset="1" stop-color="#B79F78"/></linearGradient>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1E5E3A"/></marker>
+    <symbol id="cur" viewBox="0 0 24 34"><path d="M2 2v26l7-6 5 10 5-2-5-10h9z" fill="#fff" stroke="#17261D" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="title"><h1>Мова розмітки тексту. Прості вебресурси</h1><span>Інформатика, 6 клас, урок №12</span></div>
+  <div class="strip">
+    <nav aria-label="Частини уроку">
+      <button class="on" data-tab="t0"><span class="thumb">🎯</span><span class="cap"><b>1</b>Мета уроку</span></button>
+      <button data-tab="t1"><span class="thumb">🌐</span><span class="cap"><b>2</b>Що таке HTML</span></button>
+      <button data-tab="t2"><span class="thumb tx">&lt;b&gt;&lt;/b&gt;</span><span class="cap"><b>3</b>Теги</span></button>
+      <button data-tab="t3"><span class="thumb">🦴</span><span class="cap"><b>4</b>Скелет сторінки</span></button>
+      <button data-tab="t4"><span class="thumb">📝</span><span class="cap"><b>5</b>Де писати код</span></button>
+      <button data-tab="t5"><span class="thumb">🧩</span><span class="cap"><b>6</b>Редактор Blockly</span></button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="t0" class="on">
+    <h2>Сьогодні на уроці ми з вами:</h2>
+    <ul class="goals">
+      <li><button data-go="t1"><span class="ico">🌐</span><span class="gtxt">ознайомимося зі спеціальною мовою розмітки гіпертексту - HTML;</span><span class="go">Відкрити</span></button></li>
+      <li><button data-go="t2"><span class="ico">🏷️</span><span class="gtxt">дізнаємось, що таке теги та якими вони бувають;</span><span class="go">Відкрити</span></button></li>
+      <li><button data-go="t4"><span class="ico">📝</span><span class="gtxt">створимо просту вебсторінку про свої захоплення;</span><span class="go">Відкрити</span></button></li>
+      <li><button data-go="t5"><span class="ico">🧩</span><span class="gtxt">розглянемо редактор для створення вебресурсів Blockly.</span><span class="go">Відкрити</span></button></li>
+    </ul>
+  </section>
+
+  <section id="t1">
+    <h2>Як браузер розуміє, що показати?</h2>
+    <div data-u="html"></div>
+    <div class="how"><b>Як це працює</b>Вебсторінка - це текстовий файл із кодом. Браузер читає код згори вниз і за кожною командою показує заголовок, абзац або зображення. Самих команд на сторінці не видно.</div>
+    <div class="theory">
+      <div class="def"><dfn>HTML</dfn> (англ. HyperText Markup Language) - мова розмітки гіпертексту. Нею створюють вебсторінки.</div>
+      <p>Першу версію HTML написав учений Тім Бернерс-Лі. У 1991 році він запустив перший вебсайт. Сайт досі працює: <a href="http://info.cern.ch/" target="_blank" rel="noopener">info.cern.ch</a>.</p>
+    </div>
+  </section>
+
+  <section id="t2">
+    <h2>Що таке теги і якими вони бувають?</h2>
+    <p class="lead"><dfn>Теги</dfn> - це прості інструкції для браузера, щоб показати весь вміст вебсторінки. Це спеціальні слова, взяті в кутові дужки &lt; &gt;.</p>
+    <div class="subtabs"><button class="on" data-sub="s21">Парний тег</button><button data-sub="s22">Непарний тег</button><button data-sub="s23">Атрибут</button><button data-sub="s24">Вкладені теги</button></div>
+    <div class="sub on" id="s21"><div data-u="pair"></div><div class="how"><b>Як це працює</b>Відкриваючий тег вмикає дію, а закриваючий вимикає. Змінюється лише текст між ними. Це як два коржі торта, між якими лежить начинка.</div>
+      <div class="theory"><div class="def">Пару тегів (відкриваючий і закриваючий) називають <dfn>контейнером</dfn>.</div></div></div>
+    <div class="sub" id="s22"><div data-u="single"></div><div class="how"><b>Як це працює</b>Непарний тег виконує одну дію в тому місці, де стоїть. Закривати його не потрібно. У торті це крем між коржами.</div></div>
+    <div class="sub" id="s23"><div data-u="attr"></div><div class="how"><b>Як це працює</b>Атрибут додає тегу подробиці: наприклад, яку сторінку відкрити. У торті це прикраси зверху.</div>
+      <div class="theory"><div class="def"><dfn>Атрибути</dfn> вказують на значення властивостей тегу. Їх розміщують у відкриваючому тегу.</div></div></div>
+    <div class="sub" id="s24"><div data-u="nest"></div><div class="how"><b>Як це працює</b>Один контейнер може стояти всередині іншого, як коробка в коробці. Спочатку закривають внутрішній тег, а потім зовнішній.</div></div>
+  </section>
+
+  <section id="t3">
+    <h2>З чого складається вебсторінка?</h2>
+    <div data-u="skel"></div>
+    <div class="how"><b>Як це працює</b>Теги тримають сторінку, як кістки тримають тіло людини. У «голові» записано назву для вкладки браузера, а в «тілі» - усе, що видно на сторінці.</div>
+    <div class="theory"><div class="tablewrap"><table class="ftable"><tr><th>Тег</th><th>Призначення</th></tr>
+      <tr><td class="code">&lt;!DOCTYPE html&gt;</td><td>повідомляє браузеру, що сторінка створена мовою HTML5</td></tr>
+      <tr><td class="code">&lt;html&gt;&lt;/html&gt;</td><td>скелет вебсторінки</td></tr>
+      <tr><td class="code">&lt;head&gt;&lt;/head&gt;</td><td>голова сторінки: відомості для браузера</td></tr>
+      <tr><td class="code">&lt;title&gt;&lt;/title&gt;</td><td>назва сторінки на вкладці браузера</td></tr>
+      <tr><td class="code">&lt;body&gt;&lt;/body&gt;</td><td>тіло сторінки: текст, малюнки, відео, гіперпосилання</td></tr></table></div></div>
+  </section>
+
+  <section id="t4">
+    <h2>Де можна писати HTML-код?</h2>
+    <div class="subtabs"><button class="on" data-sub="s41">Блокнот</button><button data-sub="s42">Онлайн-редактор</button></div>
+    <div class="sub on" id="s41"><div data-u="note"></div><div class="how"><b>Як це працює</b>Блокнот зберігає звичайний текст. Розширення .html підказує комп'ютеру, що файл треба відкрити в браузері.</div></div>
+    <div class="sub" id="s42"><div data-u="online"></div><div class="how"><b>Як це працює</b>Ліворуч пишуть код, праворуч одразу видно готову сторінку. Зберігати файл для перевірки не потрібно.</div></div>
+    <div class="theory"><h3>Три способи створити вебсторінку</h3>
+      <div class="facts" style="--n:3">
+        <div><b>Спеціальний редактор HTML</b><span>має заготовки тегів і фрагменти готового коду</span></div>
+        <div><b>Блокнот</b><span>код пишуть самостійно, файл зберігають з розширенням htm або html</span></div>
+        <div><b>Онлайн-редактор</b><span>одразу показує сторінку такою, якою вона буде в браузері</span></div>
+      </div></div>
+  </section>
+
+  <section id="t5">
+    <h2>Як скласти сторінку з блоків?</h2>
+    <div data-u="blk"></div>
+    <div class="how"><b>Як це працює</b>Команди задають блоками, подібними до блоків Скретча. Редактор сам перетворює їх на HTML-код, який можна завантажити й зберегти.</div>
+    <div class="theory"><div class="facts" style="--n:3">
+      <div><b>Базова рама</b><span>скелет сторінки</span></div>
+      <div><b>Структура тексту</b><span>форматування сторінки: заголовки, абзаци, посилання</span></div>
+      <div><b>Текстова розмітка</b><span>форматування символів: напівжирний, курсив</span></div>
+    </div></div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- час сцени: секунди в частки ---------- */
+const K = D => {
+  const f = t => t >= D ? 1.01 : +(t / D).toFixed(4);
+  return { D, w: (...p) => p.map(([a, b]) => f(a) + '-' + f(b)).join(','), p: (...p) => p.map(([t, ...v]) => f(t) + ':' + v.join(',')).join('|'), s: p => p.map(([t, x]) => f(t) + ':' + x).join('|'), f };
+};
+const on = w => w ? ` data-on="${w}"` : '';
+const T = (x, y, t, c = 't', a = '') => `<text x="${x}" y="${y}" class="${c}" ${a}>${t}</text>`;
+
+const cursor = path => `<g data-path="${path}"><use href="#cur" width="22" height="31"/></g>`;
+const ring = (x, y, w) => `<circle class="ring"${on(w)} cx="${x}" cy="${y}" r="17" fill="none" stroke="#E08A00" stroke-width="5"/>`;
+/* ---------- код, вікна, текст сторінки ---------- */
+const E = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/* рядок коду: теги зелені, значення в лапках помаранчеві; ширина символу фіксована */
+const CW = s => s * .55;
+const CD = (x, y, t, w, s = 15) => {
+  const parts = t.split(/(<[^>]+>)/).filter(Boolean).map(p => p[0] !== '<' ? E(p)
+    : `<tspan fill="#1B7A46">${p.split(/("[^"]*")/).map(q => q[0] === '"' ? `<tspan fill="#C8641E">${E(q)}</tspan>` : E(q)).join('')}</tspan>`).join('');
+  return `<g${on(w)}><text x="${x}" y="${y}" textLength="${(t.length * CW(s)).toFixed(1)}" style="font:600 ${s}px var(--mono);white-space:pre" fill="#17261D">${parts}</text></g>`;
+};
+/* текст на сторінці в браузері */
+const PT = (x, y, t, s = 17, w = '', a = '') => `<g${on(w)}><text x="${x}" y="${y}" style="font-family:Georgia,'Times New Roman',serif;font-size:${s}px" ${a || 'fill="#17261D"'}>${t}</text></g>`;
+const B = t => `<tspan font-weight="700">${t}</tspan>`;
+const HL = (x, y, w, h, win) => `<rect${on(win)} x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="#FFE998"/>`;
+const PANE = (x, y, w, h, t) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="#fff" stroke="#9FB0A5" stroke-width="2"/><path d="M${x} ${y + 30}v-21a9 9 0 0 1 9-9h${w - 18}a9 9 0 0 1 9 9v21z" fill="#E2EFE6" stroke="#9FB0A5" stroke-width="2"/><text x="${x + 14}" y="${y + 21}" style="font:600 14px var(--text)" fill="#1E5E3A">${t}</text>`;
+/* браузер: вкладка з назвою, яка може з'явитися пізніше */
+const BR = (x, y, w, h, tab, win) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="#fff" stroke="#8FA3B5" stroke-width="2"/><path d="M${x} ${y + 34}v-25a9 9 0 0 1 9-9h${w - 18}a9 9 0 0 1 9 9v25z" fill="#D5E1EC" stroke="#8FA3B5" stroke-width="2"/><path d="M${x + 12} ${y + 34}v-20a7 7 0 0 1 7-7h156a7 7 0 0 1 7 7v20z" fill="#fff"/><g${on(win)}><text x="${x + 26}" y="${y + 26}" style="font:600 13px var(--text)" fill="#17261D">${tab}</text></g>`;
+const LB = (x, y, t, w) => `<g${on(w)}>${T(x, y, t, 't', 'style="font-size:15px;fill:#1E5E3A"')}</g>`;
+const ARW = (d, w) => `<path${on(w)} d="${d}" fill="none" stroke="#1E5E3A" stroke-width="2.2" marker-end="url(#arr)"/>`;
+const BTN = (x, y, w, t, c = '#2E8B57') => `<rect x="${x}" y="${y}" width="${w}" height="28" rx="6" fill="${c}"/><text x="${x + w / 2}" y="${y + 19}" text-anchor="middle" style="font:600 14px var(--text)" fill="#fff">${t}</text>`;
+const CASTLE = `<rect width="130" height="84" rx="4" fill="url(#gSky)"/><path d="M0 84q65-46 130 0z" fill="#6FA34A"/><path d="M32 66V34h8v6h8v-6h8v6h18v-6h8v6h8v-6h8v32z" fill="url(#gWall)" stroke="#7B6443" stroke-width="1.5"/><path d="M28 34l12-18 12 18zM78 34l12-18 12 18z" fill="#B5482F" stroke="#7B2E1C" stroke-width="1.2"/><path d="M59 66V55a6 6 0 0 1 12 0v11z" fill="#5A4327"/>`;
+const pic = (x, y, w) => `<g class="pop"${on(w)}><g><g transform="translate(${x} ${y})">${CASTLE}</g></g></g>`;
+
+const U = {};
+
+U.html = () => {
+  const k = K(14), w = k.w;
+  return { k, svg: PANE(8, 10, 330, 290, 'HTML-код') + BR(382, 10, 330, 290, 'Замки')
+    + HL(16, 62, 314, 28, w([1.5, 4.5])) + HL(16, 112, 314, 28, w([4.5, 7.5])) + HL(16, 162, 314, 28, w([7.5, 10.5]))
+    + CD(24, 82, '<h1>Замки України</h1>') + CD(24, 132, '<p>Олеський замок</p>') + CD(24, 182, '<img src="zamok.jpg">')
+    + ARW('M342 76H374', w([1.5, 4.5])) + ARW('M342 126H374', w([4.5, 7.5])) + ARW('M342 176H374', w([7.5, 10.5]))
+    + PT(402, 86, B('Замки України'), 27, w([2.6, 14])) + PT(402, 126, 'Олеський замок', 18, w([5.6, 14])) + pic(402, 148, w([8.6, 14]))
+    + LB(173, 284, 'Було: код', w([10.5, 14])) + LB(547, 284, 'Стало: вебсторінка', w([10.5, 14])),
+    label: 'браузер читає три рядки коду і показує заголовок, абзац та зображення',
+    subs: [[0, 'Браузер читає код згори вниз.'], [1.5, 'Команда h1: показати великий заголовок.'], [4.5, 'Команда p: показати абзац.'], [7.5, 'Команда img: показати зображення.'], [10.5, 'З трьох рядків коду вийшла сторінка.']] };
+};
+
+/* сцена «код згори, результат знизу» */
+const two = '<rect x="20" y="16" width="680" height="126" rx="9" fill="#F4FAF6" stroke="#9FB0A5" stroke-width="2"/>' + T(34, 40, 'HTML-код', 'ts', 'style="text-anchor:start"')
+  + '<rect x="20" y="164" width="680" height="140" rx="9" fill="#fff" stroke="#8FA3B5" stroke-width="2"/>' + T(34, 188, 'У браузері', 'ts', 'style="text-anchor:start"');
+
+U.pair = () => {
+  const k = K(15), w = k.w, s = 22, c = CW(s), x = 60, y = 78;
+  const mid = (a, b) => x + (a + b) / 2 * c;
+  return { k, svg: two + HL(x + 9 * c - 3, y - 22, 3 * c + 6, 30, w([2.5, 6.5])) + HL(x + 17 * c - 3, y - 22, 4 * c + 6, 30, w([6.5, 10.5]))
+    + CD(x, y, 'Олеський замок і палац', w([0, 2.5]), s) + CD(x, y, 'Олеський <b>замок і палац', w([2.5, 6.5]), s) + CD(x, y, 'Олеський <b>замок</b> і палац', w([6.5, 15]), s)
+    + LB(mid(9, 12) - 20, 122, 'відкриваючий тег', w([2.5, 15])) + LB(mid(17, 21) + 50, 122, 'закриваючий тег', w([6.5, 15]))
+    + PT(60, 226, 'Олеський замок і палац', 26, w([0, 3.2])) + PT(60, 226, 'Олеський ' + B('замок і палац'), 26, w([3.2, 7.2])) + PT(60, 226, 'Олеський ' + B('замок') + ' і палац', 26, w([7.2, 10.5]))
+    + PT(60, 226, 'Було: Олеський замок і палац', 24, w([10.5, 15])) + PT(60, 270, 'Стало: Олеський ' + B('замок') + ' і палац', 24, w([10.5, 15])),
+    label: 'тег b робить напівжирним слово між відкриваючим і закриваючим тегами',
+    subs: [[0, 'Звичайний текст без тегів.'], [2.5, 'Відкриваючий тег вмикає напівжирний текст.'], [6.5, 'Закриваючий тег вимикає його.'], [10.5, 'Змінилося лише слово між тегами.']] };
+};
+
+U.single = () => {
+  const k = K(12), w = k.w, s = 22, c = CW(s), x = 60, y = 84;
+  return { k, svg: two + HL(x + 14 * c - 3, y - 22, 4 * c + 6, 30, w([3, 7.5]))
+    + CD(x, y, 'Олеський замок Львівська область', w([0, 3]), s) + CD(x, y, 'Олеський замок<br>Львівська область', w([3, 12]), s)
+    + LB(x + 16 * c, 126, 'непарний тег', w([3, 12]))
+    + PT(60, 228, 'Олеський замок Львівська область', 24, w([0, 4.2])) + PT(60, 228, 'Олеський замок', 24, w([4.2, 7.5])) + PT(60, 262, 'Львівська область', 24, w([4.2, 7.5]))
+    + PT(60, 222, 'Було:', 19, w([7.5, 12])) + PT(60, 252, 'Олеський замок Львівська область', 21, w([7.5, 12])) + PT(450, 222, 'Стало:', 19, w([7.5, 12])) + PT(450, 252, 'Олеський замок', 21, w([7.5, 12])) + PT(450, 280, 'Львівська область', 21, w([7.5, 12])),
+    label: 'непарний тег br переносить текст на новий рядок',
+    subs: [[0, 'Увесь текст стоїть в одному рядку.'], [3, 'Тег br переносить текст на новий рядок.'], [7.5, 'Один тег без пари - і рядків уже два.']] };
+};
+
+U.attr = () => {
+  const k = K(15), w = k.w, s = 19, c = CW(s), x = 44, y = 82, L = 'fill="#1F66C1" text-decoration="underline"';
+  return { k, svg: two + HL(x + 3 * c - 3, y - 20, 29 * c + 6, 28, w([2.8, 6.5]))
+    + CD(x, y, '<a>Сайт про мову</a>', w([0, 2.8]), s) + CD(x, y, '<a href="https://ukr-mova.in.ua">Сайт про мову</a>', w([2.8, 15]), s)
+    + LB(x + 17 * c, 124, 'атрибут: яку сторінку відкрити', w([2.8, 15]))
+    + PT(60, 232, 'Сайт про мову', 25, w([0, 4])) + PT(60, 232, 'Сайт про мову', 25, w([4, 15]), L)
+    + ring(130, 226, w([8, 8.8])) + `<g${on(w([6, 9.4]))}>${cursor(k.p([6, 300, 280], [7.8, 130, 226], [9.4, 130, 226]))}</g>`
+    + `<g class="pop"${on(w([9, 15]))}><g>${BR(370, 176, 316, 118, 'ukr-mova.in.ua')}${PT(392, 248, B('Відкрився сайт'), 22)}</g></g>`
+    + ARW('M228 226H356', w([9, 15])),
+    label: 'атрибут href перетворює текст на посилання, яке відкриває сайт',
+    subs: [[0, 'Тег a без атрибута: текст нікуди не веде.'], [2.8, 'Атрибут href вказує адресу сайту.'], [6, 'Текст став посиланням. Клацаємо на нього.'], [9, 'Було: звичайний текст. Стало: посилання, яке відкриває сайт.']] };
+};
+
+U.nest = () => {
+  const k = K(15), w = k.w, s = 20, c = CW(s), x = 48, y = 88;
+  const t = '<p>текст 1 <b>текст 2</b> текст 1</p>';
+  return { k, svg: two
+    + `<rect${on(w([1.5, 15]))} x="${x - 8}" y="54" width="${t.length * c + 16}" height="56" rx="8" fill="#E3F3EA" stroke="#2E8B57" stroke-width="3"/><rect${on(w([4.5, 15]))} x="${x + 11 * c - 4}" y="63" width="${14 * c + 8}" height="38" rx="6" fill="#FFE998" stroke="#B88300" stroke-width="3"/>`
+    + CD(x, y, t, '', s) + LB(x + 70, 130, 'зовнішній контейнер', w([1.5, 15])) + LB(x + 18 * c + 45, 130, 'внутрішній контейнер', w([4.5, 15]))
+    + PT(60, 226, 'текст 1 текст 2 текст 1', 25, w([0, 8])) + PT(60, 226, 'текст 1 ' + B('текст 2') + ' текст 1', 25, w([8, 11]))
+    + PT(60, 226, 'Було: текст 1 текст 2 текст 1', 24, w([11, 15])) + PT(60, 270, 'Стало: текст 1 ' + B('текст 2') + ' текст 1', 24, w([11, 15])),
+    label: 'контейнер b стоїть усередині контейнера p',
+    subs: [[0, 'У рядку дві пари тегів.'], [1.5, 'Зовнішній контейнер p - це абзац.'], [4.5, 'Усередині стоїть контейнер b.'], [8, 'Увесь текст в абзаці, напівжирний лише «текст 2».'], [11, 'Внутрішній тег закрито першим, зовнішній - останнім.']] };
+};
+
+U.skel = () => {
+  const k = K(18), w = k.w, Y = i => 62 + i * 27;
+  const L = ['<!DOCTYPE html>', '<html>', '<head>', '<title>Замки</title>', '</head>', '<body>', 'Олеський замок', '</body>', '</html>'];
+  const box = (a, b, t) => HL(16, Y(a) - 19, 314, (b - a) * 27 + 26, w(t));
+  return { k, svg: PANE(8, 10, 330, 300, 'HTML-код') + box(0, 0, [1, 3.5]) + box(1, 8, [3.5, 6]) + box(2, 4, [6, 8]) + box(3, 3, [8, 11]) + box(5, 7, [11, 14.5])
+    + L.map((t, i) => CD(24 + (i === 3 || i === 6 ? 18 : 0), Y(i), t)).join('')
+    + `<g${on(w([3.5, 18]))}>${BR(382, 10, 330, 290, 'Замки', w([9, 18]))}</g>`
+    + `<rect${on(w([8, 11]))} x="392" y="14" width="176" height="32" rx="7" fill="none" stroke="#F2B705" stroke-width="4"/>` + ARW('M250 130C330 120 340 40 384 32', w([8, 11]))
+    + `<rect${on(w([11, 14.5]))} x="388" y="50" width="318" height="244" rx="7" fill="none" stroke="#F2B705" stroke-width="4"/>` + ARW('M200 218C300 210 330 120 384 106', w([11, 14.5]))
+    + PT(404, 106, 'Олеський замок', 23, w([12, 18])) + LB(547, 250, 'голова - на вкладці, тіло - на сторінці', w([14.5, 18])),
+    label: 'теги скелета сторінки і те, що вони показують у браузері',
+    subs: [[0, 'Код найпростішої вебсторінки.'], [1, 'DOCTYPE повідомляє: далі буде HTML.'], [3.5, 'Усе інше стоїть між тегами html.'], [6, 'head - це голова сторінки.'], [8, 'title - назва на вкладці браузера.'], [11, 'body - тіло: його видно на сторінці.'], [14.5, 'Було: 9 рядків коду. Стало: готова сторінка.']] };
+};
+
+U.note = () => {
+  const k = K(19), w = k.w;
+  return { k, svg: `<g${on(w([0, 15]))}>${PANE(8, 10, 400, 290, 'Блокнот')}<text x="22" y="62" style="font:15px var(--text)" fill="#17261D">Файл</text>`
+    + CD(22, 100, '<h1>Замки України</h1>', w([1, 15])) + CD(22, 130, '<p>Олеський замок</p>', w([2, 15])) + '</g>'
+    + `<g${on(w([4.8, 6.8]))}><rect x="16" y="70" width="180" height="72" rx="5" fill="#fff" stroke="#9FB0A5" stroke-width="2"/><rect x="19" y="106" width="174" height="32" fill="#FFE998"/><text x="30" y="94" style="font:15px var(--text)">Зберегти</text><text x="30" y="128" style="font:15px var(--text)">Зберегти як...</text></g>`
+    + `<g class="pop"${on(w([6.8, 11.6]))}><g>${PANE(180, 110, 380, 180, 'Зберегти як')}`
+    + `<text x="196" y="172" style="font:15px var(--text)">Ім'я файлу:</text><rect x="290" y="152" width="250" height="28" rx="4" fill="#fff" stroke="#9FB0A5" stroke-width="2"/><g${on(w([7.6, 11.6]))}><text x="300" y="172" style="font:600 15px var(--mono)">zamky.html</text></g>`
+    + `<text x="196" y="212" style="font:15px var(--text)">Тип файлу:</text><rect x="290" y="192" width="250" height="28" rx="4" fill="#fff" stroke="#9FB0A5" stroke-width="2"/><g${on(w([7, 9.2]))}><text x="300" y="212" style="font:15px var(--text)">Текстові документи</text></g><g${on(w([9.2, 11.6]))}><text x="300" y="212" style="font:600 15px var(--text)">Усі файли</text></g>${BTN(440, 244, 100, 'Зберегти')}</g></g>`
+    + `<g class="pop"${on(w([11.6, 19]))}><g><path d="M592 70h44l20 20v62h-64z" fill="#fff" stroke="#2E8B57" stroke-width="3"/><path d="M636 70v20h20" fill="none" stroke="#2E8B57" stroke-width="3"/><circle cx="624" cy="120" r="15" fill="#2E8B57"/><path d="M609 120h30M624 105q-12 15 0 30q12-15 0-30" stroke="#fff" stroke-width="2" fill="none"/></g></g>` + LB(624, 174, 'zamky.html', w([11.6, 19]))
+    + `<g class="pop"${on(w([14.4, 19]))}><g>${BR(60, 40, 440, 230, 'zamky.html')}${PT(84, 124, B('Замки України'), 30)}${PT(84, 164, 'Олеський замок', 20)}</g></g>`
+    + LB(280, 300, 'Було: текст у Блокноті. Стало: вебсторінка.', w([15.6, 19]))
+    + ring(38, 58, w([4.6, 5.3])) + ring(90, 122, w([6.4, 7.1])) + ring(400, 206, w([8.9, 9.6])) + ring(490, 258, w([11, 11.7])) + ring(624, 120, w([13.4, 14])) + ring(624, 120, w([14, 14.6]))
+    + cursor(k.p([0, 330, 250], [3.4, 330, 250], [4.5, 38, 58], [5.3, 38, 58], [6.3, 90, 122], [7.4, 90, 122], [8.8, 400, 206], [9.8, 400, 206], [10.9, 490, 258], [11.8, 490, 258], [13.2, 624, 120], [15, 624, 120], [16, 660, 250])),
+    label: 'код із Блокнота зберігають з розширенням html і відкривають у браузері',
+    subs: [[0, 'Пишемо код у Блокноті.'], [3.4, 'Відкриваємо меню «Файл», «Зберегти як».'], [7.4, 'Називаємо файл із розширенням html.'], [8.6, 'Обираємо тип «Усі файли».'], [10.6, 'Зберігаємо.'], [12, 'Відкриваємо файл подвійним клацанням.'], [14.4, 'Браузер показує готову сторінку.']],
+    todo: [[[0, 3.4], 'Напиши код у Блокноті.'], [[3.4, 7.4], 'Обери <b>Файл</b>, <b>Зберегти як</b>.'], [[7.4, 8.6], 'Введи назву з розширенням <b>.html</b>.'], [[8.6, 10.6], 'Обери тип файлу <b>Усі файли</b>.'], [[10.6, 12], 'Натисни <b>Зберегти</b>.'], [[12, 19], 'Відкрий файл подвійним клацанням.']].map(([a, t]) => [w(a), t]) };
+};
+
+U.online = () => {
+  const k = K(14), w = k.w;
+  return { k, svg: PANE(8, 10, 704, 296, 'Онлайн-редактор') + BTN(250, 46, 84, 'Run') + '<path d="M352 42V304" stroke="#9FB0A5" stroke-width="2"/>'
+    + T(24, 66, 'Код', 'ts', 'style="text-anchor:start"') + T(372, 66, 'Вигляд сторінки', 'ts', 'style="text-anchor:start"')
+    + HL(16, 100, 326, 28, w([2, 5])) + CD(24, 120, '<h1>Моя сторінка</h1>', w([0, 2.6])) + CD(24, 120, '<h1>Замки України</h1>', w([2.6, 14])) + CD(24, 156, '<p>Олеський замок</p>', w([3.6, 14]))
+    + PT(372, 124, B('Моя сторінка'), 27, w([0, 7.4])) + PT(372, 124, B('Замки України'), 27, w([7.4, 14])) + PT(372, 162, 'Олеський замок', 19, w([7.4, 14]))
+    + LB(180, 280, 'Було: «Моя сторінка»', w([10, 14])) + LB(532, 280, 'Стало: «Замки України»', w([10, 14]))
+    + ring(292, 60, w([6.8, 7.5])) + cursor(k.p([0, 200, 220], [1, 200, 220], [2, 140, 124], [5, 140, 124], [6.6, 292, 60], [8.4, 292, 60], [9.6, 310, 220])),
+    label: 'в онлайн-редакторі змінюють код ліворуч, натискають Run і бачать нову сторінку праворуч',
+    subs: [[0, 'Ліворуч код, праворуч сторінка.'], [2, 'Змінюємо код.'], [5.2, 'Натискаємо кнопку Run.'], [7.4, 'Праворуч з\'явилася нова сторінка.'], [10, 'Змінили код - змінилася сторінка.']],
+    todo: [[[0, 2], 'Відкрий редактор кнопкою <b>Спробуй сам</b> на сайті.'], [[2, 5.2], 'Зміни код у лівій частині вікна.'], [[5.2, 14], 'Натисни <b>Run</b> і подивись на праву частину.']].map(([a, t]) => [w(a), t]) };
+};
+
+U.blk = () => {
+  const k = K(18), w = k.w, G = [['Базова рама', '#A55B5B'], ['Структура тексту', '#5BA55B'], ['Текстова розмітка', '#5BA55B'], ['Стиль', '#5B67A5']];
+  const bt = (x, y, t) => `<text x="${x}" y="${y}" style="font:600 14px var(--text)" fill="#fff">${t}</text>`;
+  const DOC = `<path d="M0 0h150v26h-136v88h136v20h-150z" fill="#A55B5B" stroke="#6E3838"/>${bt(10, 18, 'документ')}<path d="M16 28h134v22h-116v10h116v12h-134z" fill="#B56C6C" stroke="#6E3838"/>${bt(22, 44, 'назва')}<path d="M16 76h134v34h-134z" fill="#B56C6C" stroke="#6E3838"/>${bt(22, 98, 'вміст')}`;
+  return { k, svg: PANE(8, 10, 396, 296, 'Blockly') + '<rect x="10" y="41" width="150" height="263" fill="#E6E9E7"/>' + HL(14, 52, 144, 30, w([1.4, 6]))
+    + G.map(([t, c], i) => `<rect x="10" y="${54 + i * 36}" width="7" height="26" fill="${c}"/><text x="24" y="${72 + i * 36}" style="font:14px var(--text)" fill="#17261D">${t}</text>`).join('')
+    + `<g${on(w([2.4, 18]))}><g data-path="${k.p([2.4, 168, 60], [3.4, 168, 60], [5, 200, 110])}">${DOC}</g></g>`
+    + `<g class="pop"${on(w([7, 18]))}><g><rect x="270" y="136" width="126" height="26" rx="5" fill="#8E4A86" stroke="#5E2C58"/><g${on(w([7, 8.4]))}>${bt(280, 154, 'Текст')}</g><g${on(w([8.4, 18]))}>${bt(280, 154, 'Моя сторінка')}</g></g></g>`
+    + BR(422, 10, 290, 124, 'Моя сторінка', w([9, 18])) + `<rect${on(w([9, 12]))} x="432" y="14" width="176" height="32" rx="7" fill="none" stroke="#F2B705" stroke-width="4"/>`
+    + PANE(422, 146, 290, 160, 'HTML-код')
+    + CD(434, 198, '<html>', w([5.2, 18]), 13) + CD(434, 218, '  <title></title>', w([5.2, 9]), 13) + CD(434, 218, '  <title>Моя сторінка</title>', w([9, 18]), 13) + CD(434, 238, '  <body></body>', w([5.2, 18]), 13) + CD(434, 258, '</html>', w([5.2, 18]), 13)
+    + BTN(600, 100, 100, 'Експорт') + LB(567, 294, 'Було: блоки. Стало: HTML-код.', w([13.6, 18]))
+    + ring(80, 68, w([1.5, 2.2])) + ring(650, 114, w([13, 13.7]))
+    + cursor(k.p([0, 240, 250], [1.4, 80, 68], [2.4, 80, 68], [3.3, 190, 72], [3.4, 190, 72], [5, 222, 122], [6.8, 320, 150], [9, 320, 150], [11.4, 320, 190], [12.8, 650, 114], [14, 650, 114], [15, 680, 80])),
+    label: 'блок документ перетягують на робоче поле, вводять назву, і редактор сам пише код',
+    subs: [[0, 'Ліворуч групи блоків, праворуч сторінка і код.'], [1.2, 'Відкриваємо групу «Базова рама».'], [3.2, 'Перетягуємо блок «документ».'], [6, 'Вводимо назву сторінки.'], [9, 'Назва з\'явилася на вкладці і в коді.'], [12, 'Зберігаємо готову сторінку.']],
+    todo: [[[1.2, 3.2], 'Відкрий групу <b>Базова рама</b>.'], [[3.2, 6], 'Перетягни блок <b>документ</b> на робоче поле.'], [[6, 12], 'Введи назву сторінки в блок <b>Текст</b>.'], [[12, 18], 'Натисни кнопку експорту, щоб зберегти сторінку.']].map(([a, t]) => [w(a), t]) };
+};
+
+/* ---------- рушій сцен ---------- */
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+const wins = s => s.split(',').map(w => w.match(/^([\d.]+)-([\d.]+)$/).slice(1).map(Number));
+const keys = s => s.split('|').map(p => { const i = p.indexOf(':'); return [+p.slice(0, i), p.slice(i + 1).split(',').map(Number)]; });
+function at2(pts, f) {
+  let cur = pts[0][1];
+  for (let i = 0; i < pts.length; i++) {
+    if (f < pts[i][0]) break;
+    cur = pts[i][1]; const n = pts[i + 1];
+    if (n && f < n[0]) { const k = ease((f - pts[i][0]) / (n[0] - pts[i][0])); cur = cur.map((a, j) => a + (n[1][j] - a) * k); }
+  }
+  return cur;
+}
+function prep(u) {
+  if (u._p) return u._p;
+  const q = (a, fn) => [...u.querySelectorAll(`[data-${a}]`)].map(e => [e, fn(e.dataset[a])]);
+  return u._p = { st: q('steps', s => s.split('|').map(p => { const i = p.indexOf(':'); return [+p.slice(0, i), p.slice(i + 1)]; })), on: q('on', wins), hi: q('hi', wins), path: q('path', keys), rot: q('rot', keys), scl: q('scl', keys), num: q('num', keys), line: q('line', s => s.split(',').map(Number)) };
+}
+function apply(u, f) {
+  const P = prep(u), inW = w => w.some(([a, b]) => f >= a && f < b);
+  P.st.forEach(([e, s]) => { let t = ''; for (const [a, x] of s) if (f >= a) t = x; if (e.textContent !== t) e.textContent = t; });
+  P.on.forEach(([e, w]) => e.classList.toggle('vis', inW(w)));
+  P.hi.forEach(([e, w]) => e.classList.toggle('hi', inW(w)));
+  P.path.forEach(([e, p]) => { const [x, y] = at2(p, f); e.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); });
+  P.rot.forEach(([e, p]) => e.setAttribute('transform', `rotate(${at2(p, f)[0].toFixed(1)})`));
+  P.scl.forEach(([e, p]) => e.setAttribute('transform', `scale(${at2(p, f)[0].toFixed(3)})`));
+  P.num.forEach(([e, p]) => { const t = String(Math.round(at2(p, f)[0]) || 0); if (e.textContent !== t) e.textContent = t; });
+  P.line.forEach(([e, [x1, y1, x2, y2, a, b]]) => { const k = f <= a ? 0 : f >= b ? 1 : ease((f - a) / (b - a)); e.setAttribute('x1', x1); e.setAttribute('y1', y1); e.setAttribute('x2', x1 + (x2 - x1) * k); e.setAttribute('y2', y1 + (y2 - y1) * k); e.style.opacity = k ? 1 : 0; });
+}
+const units = $$('[data-u]').map(u => {
+  const o = U[u.dataset.u](), k = o.k;
+  u.className = 'unit'; u._d = k.D * 1000; u._t0 = 0;
+  u.innerHTML = `<div class="scene"><svg viewBox="0 0 720 320" role="img" aria-label="Анімація: ${o.label}">${o.svg}</svg></div><p class="subs" data-steps="${k.s(o.subs)}"></p>`
+    + (o.todo ? `<h3 class="dohead">Що натиснути</h3><ol class="do">${o.todo.map(([w, t]) => `<li data-hi="${w}">${t}</li>`).join('')}</ol>` : '');
+  return u;
+});
+function frameAll() { const now = performance.now(); for (const u of units) if (u.offsetParent) apply(u, reduce ? .95 : window.__f != null ? window.__f : ((now - u._t0) % u._d) / u._d); }
+function loop() { frameAll(); requestAnimationFrame(loop); }
+setInterval(frameAll, 250);
+function startScenes() { const now = performance.now(); units.forEach(u => { if (u.offsetParent) u._t0 = now; }); frameAll(); }
+
+/* ---------- вкладки ---------- */
+function openTab(id) {
+  $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
+  $$('main > section').forEach(s => s.classList.toggle('on', s.id === id));
+  const b = $(`nav button[data-tab="${id}"]`); if (b) b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  window.scrollTo({ top: 0 }); startScenes();
+}
+$$('nav button').forEach(b => b.onclick = () => openTab(b.dataset.tab));
+$$('[data-go]').forEach(b => b.onclick = () => openTab(b.dataset.go));
+$$('.subtabs button').forEach(b => b.onclick = () => {
+  const s = b.closest('section');
+  s.querySelectorAll('.subtabs button').forEach(x => x.classList.toggle('on', x === b));
+  s.querySelectorAll(':scope > .sub').forEach(x => x.classList.toggle('on', x.id === b.dataset.sub));
+  startScenes();
+});
+startScenes(); loop();
+</script>
+</body>
+</html>
