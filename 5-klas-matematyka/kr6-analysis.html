@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аналіз контрольної роботи № 6. Математика, 5 клас</title>
+<style>
+  :root {
+    --forest: #1E5E3A; --leaf: #2E8B57; --paper: #F2F8F4; --bench: #E2EFE6; --ink: #17261D;
+    --sun: #F2B705; --red: #C0392B; --muted: #4F6357; --line: #C9DDD0;
+    --display: "Bahnschrift", "DIN Alternate", "Segoe UI Semibold", "Arial Narrow", sans-serif;
+    --text: "Segoe UI", "Noto Sans", Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--text); font-size: 20px; line-height: 1.5; }
+  :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  header { background: var(--forest); color: #fff; }
+  .title { max-width: 1060px; margin: 0 auto; padding: 18px 20px 2px; display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+  .title h1 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 1.9rem; line-height: 1.1; }
+  .title span { font-family: var(--display); color: #A8D5B8; font-size: 1.05rem; }
+  .strip { position: relative; padding: 20px 0; overflow-x: auto; scrollbar-width: thin; }
+  .strip::before, .strip::after { content: ""; position: absolute; left: 0; right: 0; height: 10px; min-width: 1060px;
+    background: radial-gradient(circle at 9px 5px, var(--paper) 3.2px, transparent 3.6px) 0 0 / 22px 10px repeat-x; }
+  .strip::before { top: 5px; } .strip::after { bottom: 5px; }
+  nav { display: flex; gap: 10px; max-width: 1060px; margin: 0 auto; padding: 0 20px; min-width: max-content; }
+  nav button { font: inherit; cursor: pointer; border: 0; padding: 7px 8px 8px; flex: 1 1 0; min-width: 140px; text-align: left;
+    background: #163F28; color: #CFE6D7; border-radius: 4px; display: flex; flex-direction: column; gap: 6px; }
+  nav .thumb { height: 44px; border-radius: 2px; background: #0F2E1C; display: grid; place-items: center; }
+  nav .thumb svg { height: 36px; width: 80px; }
+  nav .cap { display: flex; gap: 8px; align-items: baseline; font-size: .8rem; line-height: 1.25; }
+  nav .cap b { font-family: var(--display); color: var(--sun); font-weight: 600; }
+  nav button.on { background: var(--paper); color: var(--ink); }
+  nav button.on .cap b { color: var(--leaf); }
+  nav button:not(.on):hover { background: #1F5536; }
+
+  main { max-width: 1060px; margin: 0 auto; padding: 14px 20px 60px; }
+  h2 { font-family: var(--display); font-weight: 600; font-size: 1.6rem; line-height: 1.15; color: var(--forest); margin: 0 0 10px; }
+  .subtabs { display: flex; flex-wrap: wrap; margin: 0 0 12px; border-bottom: 2px solid var(--leaf); }
+  .subtabs button { font: 600 1rem var(--display); cursor: pointer; border: 0; background: transparent; color: var(--muted); padding: 7px 20px; border-radius: 8px 8px 0 0; }
+  .subtabs button:hover { color: var(--forest); background: #D5E8DC; }
+  .subtabs button.on { background: var(--leaf); color: #fff; }
+  .task { margin: 0 0 12px; padding: 10px 18px; background: #fff; border-radius: 6px; box-shadow: inset 4px 0 0 var(--leaf); font-size: 1.08rem; }
+  .task p { margin: 0; }
+  .opts { display: flex; flex-wrap: wrap; gap: 2px 44px; margin-top: 4px; }
+  .opts b { color: var(--forest); }
+
+  .scene { border-radius: 14px; padding: 12px;
+    background:
+      linear-gradient(var(--sun), var(--sun)) left 8px top 8px / 28px 4px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) left 8px top 8px / 4px 28px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) right 8px top 8px / 28px 4px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) right 8px top 8px / 4px 28px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) left 8px bottom 8px / 28px 4px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) left 8px bottom 8px / 4px 28px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) right 8px bottom 8px / 28px 4px no-repeat,
+      linear-gradient(var(--sun), var(--sun)) right 8px bottom 8px / 4px 28px no-repeat, #fff; }
+  .scene svg { display: block; width: 100%; height: auto; max-height: clamp(230px, calc(100vh - var(--rest, 520px)), 400px); font-family: var(--display); }
+  .say { min-height: 2.8em; margin: 6px auto 4px; max-width: 46em; text-align: center; font: 600 1.15rem/1.35 var(--display); color: var(--forest); display: grid; place-items: center; }
+  .ctrl { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .btn { font: 600 1rem var(--display); cursor: pointer; border-radius: 8px; padding: 8px 20px; border: 2px solid var(--leaf); background: #fff; color: var(--forest); }
+  .btn:hover:not(:disabled) { background: #E6F3EA; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.main { background: var(--leaf); color: #fff; min-width: 9em; }
+  .btn.main:hover { background: var(--forest); }
+  .count { min-width: 7em; color: var(--muted); font-size: .95rem; }
+  .how { margin: 18px 0 0; padding: 12px 18px; background: var(--bench); border-radius: 12px; }
+  .how > b { font-family: var(--display); color: var(--forest); display: block; }
+  .solwrap { margin-top: 16px; }
+  .note { margin: 10px 0 0; padding: 12px 18px 12px 34px; font: 1.1rem/30px var(--text); white-space: pre-wrap; background-color: #fff; border-radius: 4px;
+    background-image: linear-gradient(90deg, transparent 22px, #E9A9A2 22px, #E9A9A2 23.5px, transparent 23.5px), linear-gradient(#D6E6F5 1px, transparent 1px), linear-gradient(90deg, #D6E6F5 1px, transparent 1px);
+    background-size: 100% 100%, 15px 15px, 15px 15px; }
+  i { font-family: Georgia, "Times New Roman", serif; }
+  @media (max-height: 900px) and (min-width: 601px) {
+    :root { --rest: 452px; } .title { padding: 8px 20px 0; } .title h1 { font-size: 1.35rem; } .title span { font-size: .9rem; }
+    .strip { padding: 17px 0; } .strip::before { top: 4px; } .strip::after { bottom: 4px; } nav .thumb { display: none; } nav button { padding: 5px 10px; justify-content: center; } nav .cap { font-size: .85rem; }
+    main { padding-top: 10px; } h2 { font-size: 1.35rem; margin-bottom: 4px; } .subtabs { margin-bottom: 8px; } .subtabs button { padding: 4px 18px; } .task { padding: 6px 18px; margin-bottom: 8px; font-size: 1rem; } .say { min-height: 2.7em; }
+  }
+  @media (max-width: 600px) {
+    html, body { font-size: 17px; } .title h1 { font-size: 1.5rem; } main { padding: 14px 10px 40px; }
+    .scene { padding: 12px 4px; } .btn { padding: 8px 14px; } .count { width: 100%; text-align: center; order: 4; } nav button { min-width: 116px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title"><h1>Аналіз контрольної роботи № 6</h1><span>Математика, 5 клас</span></div>
+  <div class="strip"><nav aria-label="Завдання контрольної роботи" id="nav"></nav></div>
+</header>
+<main>
+  <h2 id="h"></h2>
+  <div class="subtabs" id="vars"><button data-v="0">Варіант 1</button><button data-v="1">Варіант 2</button></div>
+  <div class="task" id="task"></div>
+  <div class="scene"><svg id="svg" viewBox="0 0 800 350" role="img" aria-labelledby="say"></svg></div>
+  <div class="say" id="say" aria-live="polite"></div>
+  <div class="ctrl">
+    <button class="btn" id="prev">Назад</button>
+    <button class="btn main" id="play">Почати</button>
+    <button class="btn" id="next">Далі</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="how"><b>Як це працює</b><span id="how"></span></div>
+  <div class="solwrap"><button class="btn" id="solb" aria-expanded="false">Показати розв'язання</button><div class="note" id="sol" hidden></div></div>
+</main>
+
+<script>
+const C = { forest: '#1E5E3A', leaf: '#2E8B57', sun: '#F2B705', red: '#C0392B', blue: '#1F66C1', orange: '#C8641E', ink: '#17261D', muted: '#4F6357' };
+const $ = id => document.getElementById(id);
+const clamp = x => Math.max(0, Math.min(1, x));
+const ease = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+const seg = (p, a, b) => ease(clamp((p - a) / (b - a)));
+const mix = (a, b, t) => a + (b - a) * t;
+const f = x => Math.round(x * 100) / 100;
+
+/* ---------- малювання ---------- */
+/* латинські букви в математичних записах - курсивом */
+const M = s => s.replace(/ - (?=[\da-zA-Z])/g, ' − ').replace(/[a-zA-Z]/g, c => `<tspan font-style="italic" font-family="Georgia, serif">${c}</tspan>`);
+function tx(x, y, s, o = {}) {
+  const op = o.op == null ? 1 : o.op; if (op <= 0) return '';
+  return `<text x="${f(x)}" y="${f(y)}" font-size="${o.size || 24}" font-weight="600" fill="${o.fill || C.forest}" opacity="${f(op)}" text-anchor="${o.anchor || 'middle'}" xml:space="preserve">${o.raw ? s : M(s)}</text>`;
+}
+const calc = (s, op = 1, fill) => tx(400, 40, s, { size: 34, op, fill });
+/* рядок із кольорових частин: [текст, колір] */
+const parts = (x, y, a, size, op = 1) => tx(x, y, a.map(([t, c]) => `<tspan fill="${c || C.forest}">${M(t)}</tspan>`).join(''), { size, op, raw: 1 });
+const poly = (pts, fill, st = C.forest, sw = 1.5, op = 1) => `<polygon points="${pts.map(q => f(q[0]) + ',' + f(q[1])).join(' ')}" fill="${fill}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round" opacity="${f(op)}"/>`;
+const line = (a, b, st, sw, dash = '', op = 1) => `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${st}" stroke-width="${sw}" stroke-linecap="round" ${dash ? `stroke-dasharray="${dash}"` : ''} opacity="${f(op)}"/>`;
+const badge = (x, y, n, op = 1) => op <= 0 ? '' : `<g opacity="${f(op)}"><circle cx="${f(x)}" cy="${f(y)}" r="17" fill="${C.forest}" stroke="#fff" stroke-width="2"/>${tx(x, y + 8, String(n), { size: 22, fill: '#fff' })}</g>`;
+
+const DX = .46, DY = .36;                    /* напрям углиб */
+const FACE = ['#FFE08A', '#FFF1C4', '#E9B93A'];   /* передня, верхня, бічна */
+const FACEB = ['#A9DDBE', '#D8F1E1', '#6DBB8E'];
+/* одиничні кубики: [x, y, z, набір кольорів, прозорість] */
+function cubes(list, ox, oy, u) {
+  const P = (x, y, z) => [ox + (x + z * DX) * u, oy - (y + z * DY) * u];
+  return list.slice().sort((a, b) => (a[0] + a[1] - a[2]) - (b[0] + b[1] - b[2])).map(([x, y, z, c = FACE, op = 1]) =>
+    poly([P(x, y, z), P(x + 1, y, z), P(x + 1, y + 1, z), P(x, y + 1, z)], c[0], '#5B4500', 1, op)
+    + poly([P(x, y + 1, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], c[1], '#5B4500', 1, op)
+    + poly([P(x + 1, y, z), P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x + 1, y + 1, z)], c[2], '#5B4500', 1, op)).join('');
+}
+/* паралелепіпед w x h x d, розкреслений на кубики */
+function block(w, h, d, ox, oy, u, c = FACE, op = 1) {
+  const P = (x, y, z) => [ox + (x + z * DX) * u, oy - (y + z * DY) * u];
+  let s = poly([P(0, 0, 0), P(w, 0, 0), P(w, h, 0), P(0, h, 0)], c[0], '#5B4500', 2)
+    + poly([P(0, h, 0), P(w, h, 0), P(w, h, d), P(0, h, d)], c[1], '#5B4500', 2)
+    + poly([P(w, 0, 0), P(w, 0, d), P(w, h, d), P(w, h, 0)], c[2], '#5B4500', 2);
+  const l = (a, b) => line(a, b, '#5B4500', 1);
+  for (let i = 1; i < w; i++) s += l(P(i, 0, 0), P(i, h, 0)) + l(P(i, h, 0), P(i, h, d));
+  for (let i = 1; i < h; i++) s += l(P(0, i, 0), P(w, i, 0)) + l(P(w, i, 0), P(w, i, d));
+  for (let i = 1; i < d; i++) s += l(P(0, h, i), P(w, h, i)) + l(P(w, 0, i), P(w, h, i));
+  return `<g opacity="${f(op)}">${s}</g>`;
+}
+/* n x n клітинок, зафарбовано перші k */
+function cells(n, x, y, size, k) {
+  const q = size / n; let s = '';
+  for (let i = 0; i < n * n; i++) { const o = clamp(k - i); if (o > 0) s += `<rect x="${f(x + (i % n) * q)}" y="${f(y + Math.floor(i / n) * q)}" width="${f(q)}" height="${f(q)}" fill="${FACEB[0]}" stroke="${C.forest}" stroke-width="1.5" opacity="${f(o)}"/>`; }
+  return s;
+}
+
+/* ---------- трикутна піраміда ---------- */
+function tetra(yawDeg, elDeg, fold, cx, cy, a, hiF, hiE, num, cur = 0) {
+  const rad = Math.PI / 180, R = a / Math.sqrt(3), r = R / 2, l = a * Math.sqrt(3) / 2, phi = (1 - fold) * Math.acos(-1 / 3), e = elDeg * rad;
+  const ang = k => (yawDeg + 90 + 120 * k) * rad;
+  const V = [0, 1, 2].map(k => [R * Math.cos(ang(k)), 0, R * Math.sin(ang(k))]);
+  const A = [0, 1, 2].map(i => { const t = ang(i) + 60 * rad, q = r + l * Math.cos(phi); return [q * Math.cos(t), l * Math.sin(phi), q * Math.sin(t)]; });
+  const cam = v => [v[0], v[1] * Math.cos(e) - v[2] * Math.sin(e), v[2] * Math.cos(e) + v[1] * Math.sin(e)];
+  const S = c => [cx + c[0], cy - c[1]];
+  const v = V.map(cam), ap = A.map(cam);
+  cy -= Math.max(0, Math.max(...v.concat(ap).map(c => cy - c[1])) - 335);   /* не виходити за нижній край */
+  const faces = [[v[0], v[1], v[2]], ...[0, 1, 2].map(i => [v[i], v[(i + 1) % 3], ap[i]])];
+  const mid = t => [0, 1, 2].map(j => (t[0][j] + t[1][j] + t[2][j]) / 3);
+  const body = cam([0, a * Math.sqrt(2 / 3) / 4, 0]);
+  const vis = faces.map(t => {
+    const p = [0, 1, 2].map(j => t[1][j] - t[0][j]), q = [0, 1, 2].map(j => t[2][j] - t[0][j]);
+    const n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], m = mid(t);
+    const out = n[0] * (m[0] - body[0]) + n[1] * (m[1] - body[1]) + n[2] * (m[2] - body[2]);
+    return (out > 0 ? n[2] : -n[2]) > 0;
+  });
+  const col = [C.sun, C.leaf, C.blue, C.orange];
+  const sh = i => hiF[i] * (fold > 0 || vis[i] || i === cur ? 1 : 0);
+  let s = [0, 1, 2, 3].sort((i, j) => mid(faces[i])[2] - mid(faces[j])[2]).map(i =>
+    poly(faces[i].map(S), '#DDEBE2', 'none', 0, .55) + (sh(i) > 0 ? poly(faces[i].map(S), col[i], 'none', 0, sh(i) * .85) : '')).join('');
+  const E = [[v[0], v[1], 0, 1], [v[1], v[2], 0, 2], [v[2], v[0], 0, 3], [v[0], ap[0], 1, 3], [v[1], ap[1], 1, 2], [v[2], ap[2], 2, 3]];
+  E.forEach(([p, q, i, j], k) => {
+    const hidden = fold === 0 && !vis[i] && !vis[j];
+    s += line(S(p), S(q), C.forest, 3, hidden ? '8 8' : '');
+    if (hiE[k] > 0) s += line(S(p), S([0, 1, 2].map(m => mix(p[m], q[m], hiE[k]))), k < 3 ? C.orange : C.blue, 8, '', .9);
+  });
+  if (fold > 0) [0, 1, 2].forEach(i => s += line(S(v[i]), S(ap[(i + 2) % 3]), C.forest, 3));
+  if (num === 'f') faces.forEach((t, i) => { const m = S(mid(t)); s += badge(m[0], m[1], i + 1, sh(i)); });
+  if (num === 'e') E.forEach(([p, q], k) => { const a1 = S(p), b1 = S(q); s += badge(mix(a1[0], b1[0], .5), mix(a1[1], b1[1], .5), k + 1, clamp(hiE[k] * 3 - 2)); });
+  return s;
+}
+const at = (s, p) => (k, a = 0, b = 1) => s > k ? 1 : s < k ? 0 : seg(p, a, b);
+/* поворот: список кутів за кроками */
+const path = (arr, s, p) => mix(arr[Math.max(0, s - 1)], arr[s], s ? ease(p) : 1);
+
+/* ---------- 1. Піраміда ---------- */
+const pyrF = {
+  task: 'Скільки граней має трикутна піраміда?', opts: ['3', '4', '5', '6'],
+  steps: [['Це трикутна піраміда. Грані - це її плоскі поверхні. Порахуймо їх.', 1200], ['Піраміда стоїть на трикутнику. Це основа - перша грань.', 1600], ['Повертаємо піраміду: перша бічна грань. Уже дві грані.', 2000], ['Ще одна бічна грань. Уже три.', 2000], ['Остання бічна грань. Разом чотири.', 2000], ['Розгорнемо піраміду: видно всі 4 трикутники. Відповідь: Б.', 3000]],
+  draw(s, p) {
+    const g = at(s, p), u = g(5, 0, .85);
+    return tetra(path([20, 20, -20, -140, -260, -360], s, p), mix(20, 90, u), u, 400, mix(275, 245, u), mix(215, 150, Math.min(1, u * 2.5)), [1, 2, 3, 4].map(k => g(k, k > 1 ? .5 : 0, 1)), [], 'f', s - 1)
+      + (s > 0 && s < 5 ? calc('граней: ' + s, seg(p, .5, 1)) : calc('1 + 3 = 4 (грані)', g(5, .6, 1)));
+  },
+  how: "У трикутної піраміди знизу трикутник - це основа. Від кожної з трьох сторін основи вгору йде одна бічна грань. Тому граней 1 + 3 = 4. Основу теж рахуємо, хоча піраміда на ній стоїть і її не видно.",
+  sol: "Основа - 1 грань, бічних граней - 3.\n1 + 3 = 4 (грані).\nВідповідь: Б. 4"
+};
+const pyrE = {
+  task: 'Скільки ребер має трикутна піраміда?', opts: ['3', '4', '5', '6'],
+  steps: [['Це трикутна піраміда. Ребра - це відрізки, у яких сходяться дві грані.', 1200], ['Спочатку обведемо основу. У трикутника три сторони - це 3 ребра.', 3600], ['Від кожної вершини основи вгору йде ще одне ребро. Це 3 бічні ребра.', 3600], ['Повернемо піраміду й перевіримо: жодного ребра не пропущено.', 3600], ['Разом 3 + 3 = 6 ребер. Відповідь: Г.', 1200]],
+  draw(s, p) {
+    const g = at(s, p);
+    return tetra(path([20, 20, 20, -340, -340], s, p), 24, 0, 400, 275, 215, [], [0, 1, 2, 3, 4, 5].map(k => g(k < 3 ? 1 : 2, (k % 3) / 3, (k % 3 + 1) / 3)), 'e')
+      + calc('3 + 3 = 6 (ребер)', g(4, 0, .6));
+  },
+  how: "Ребра рахуємо двома групами. Перша група - сторони основи, їх 3. Друга група - ребра, що йдуть від вершин основи до верхівки, їх теж 3. Пунктиром показано ребро, яке зараз закрите гранями, але воно теж є.",
+  sol: "Ребер основи - 3, бічних ребер - 3.\n3 + 3 = 6 (ребер).\nВідповідь: Г. 6"
+};
+
+/* ---------- число в кубі: квадрат, поворот, шари ---------- */
+const word = (n, a, b, c) => { const d = n % 10, h = n % 100; return n + ' ' + (h > 10 && h < 15 ? c : d === 1 ? a : d > 1 && d < 5 ? b : c); };
+const kub = n => word(n, 'кубик', 'кубики', 'кубиків'), kli = n => word(n, 'клітинка', 'клітинки', 'клітинок'), shr = n => word(n, 'шар', 'шари', 'шарів');
+const tint = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(mix(parseInt(a.substr(i, 2), 16), parseInt(b.substr(i, 2), 16), t)).toString(16).padStart(2, '0')).join('');
+/* k = 0: квадрат n · n; k = 1: квадрат лягає і стає шаром кубиків; k = 2: шари складаються в куб */
+function pow3(n, cx, by, u, k, p) {
+  const th = k === 0 ? 0 : k === 1 ? seg(p, .05, .55) * Math.PI / 2 : Math.PI / 2, sn = Math.sin(th), cs = Math.cos(th);
+  const hh = k === 0 ? 0 : k === 1 ? seg(p, .6, .95) : 1, ox = cx - n * u * (1 + DX * sn) / 2, q = n * n;
+  let r = '', cap, op = 1;
+  if (hh <= 0) {
+    const P = (i, j) => [ox + (i + j * sn * DX) * u, by - j * (cs + sn * DY) * u], fill = tint(FACE[0], FACE[1], sn), K = k ? q : clamp(p / .75) * q;
+    for (let a = 0; a < q; a++) {
+      const o = clamp(K - a), i = a % n, j = n - 1 - Math.floor(a / n);
+      if (o > 0) r += poly([P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], fill, '#5B4500', 1.5, o);
+    }
+  } else {
+    const L = k < 2 ? 1 : 1 + clamp((p - .05) / .8) * (n - 1);
+    r = block(n, hh, n, ox, by, u);
+    for (let m = 1; m < n; m++) { const t = clamp(L - m); if (t > 0) r += block(n, 1, n, ox, by - (m + (1 - ease(t)) * .8) * u, u, FACE, clamp(t * 2)); }
+    cap = Math.floor(L + 1e-6);
+  }
+  const text = k === 0 ? `${n} · ${n} = ${kli(q)}` : k === 1 ? (hh > 0 ? `1 шар: ${kub(q)}` : kli(q)) : `${shr(cap)}: ${q} · ${cap} = ${kub(q * cap)}`;
+  if (k === 0) op = seg(p, .7, 1);
+  return r + tx(cx, by + 37, text, { size: 25, fill: C.muted, op });
+}
+
+/* ---------- 2. Вираз ---------- */
+const HL = (x, y, w, c, op) => op <= 0 ? '' : `<rect x="${f(x - w / 2)}" y="${f(y - 42)}" width="${w}" height="56" rx="10" fill="${c}" opacity="${f(op * .2)}"/>`;
+/* рядок виразу: кожне число стоїть на своєму місці, результат - рівно під своєю дією */
+const row = (y, toks, op = 1) => toks.map(([x, t, c = C.forest, sup]) => tx(x, y, t, { size: 44, fill: c, op }) + (sup ? tx(x + 14, y - 19, sup, { size: 26, fill: c, op, anchor: 'start' }) : '')).join('');
+function expr(o) {
+  const Y = [85, 160, 235, 310], EQ = 45;
+  return { task: 'Обчисліть: ' + o.tex + '.', opts: o.opts, how: o.how, sol: o.sol, steps: o.steps,
+    draw(s, p) {
+      const g = at(s, p), go1 = g(1, 0, .2), sc = mix(1.5, 1, go1), dx = mix(400 - o.mid * 1.5, 0, go1), dy = mix(60, 0, go1), n = o.cube, m = o.sq;
+      let r = `<g transform="translate(${f(dx)} ${f(dy)}) scale(${f(sc)})">` + (s > 0 && s < 4 ? HL(o.cx + 6, Y[0], 62, C.orange, s === 1 ? seg(p, .2, .4) : 1) : '') + (s === 4 ? HL(o.sx + 6, Y[0], 62, C.blue, seg(p, 0, .2)) : '') + row(Y[0], o.r0) + '</g>';
+      if (s === 6) r += o.pairs.map(([x, w]) => HL(x, Y[1], w, C.sun, seg(p, 0, .2) * 1.6)).join('');
+      r += row(Y[1], [[EQ, '='], ...o.r1], g(5, 0, .5)) + row(Y[2], [[EQ, '='], ...o.r2], g(6, .2, .7));
+      const a = g(7, 0, .6), ax = o.r2[0][0];
+      if (a > 0) r += `<rect x="${ax - 48}" y="${Y[3] - 42}" width="96" height="56" rx="10" fill="#E3F3EA" stroke="${C.leaf}" stroke-width="3" opacity="${f(a)}"/>` + row(Y[3], [[EQ, '='], [ax, o.ans]], a);
+      if (s >= 1 && s <= 3) {
+        const two = s === 3 ? C.orange : '#C9B8A6';
+        r += parts(620, 45, [[`${n}³ = `, C.orange], [`${n} · ${n}`, C.orange], [` · ${n}`, two], [` = ${n ** 3}`, s === 3 && p > .85 ? C.orange : 'none']], 32, g(1, .1, .3)) + pow3(n, 620, 300, n === 2 ? 70 : 40, s - 1, s === 1 ? clamp((p - .15) / .85) : p);
+      }
+      if (s === 4) r += parts(620, 45, [[`${m}² = ${m} · ${m}`, C.blue], [` = ${m * m}`, p > .8 ? C.blue : 'none']], 32, seg(p, 0, .15)) + cells(m, 515, 80, 210, clamp(p / .8) * m * m) + tx(620, 337, `${m} · ${m} = ${kli(m * m)}`, { size: 25, fill: C.muted, op: seg(p, .75, 1) });
+      if (s >= 5) {
+        const z = g(5, 0, .4), u = 104 / n, w = n * u * (1 + DX);
+        r += `<g opacity="${f(z)}">` + block(n, n, n, 535 - w / 2, 235, u) + cells(m, 655, 131, 104, m * m) + parts(535, 285, [[`${n}³ = ${n ** 3}`, C.orange]], 30) + parts(707, 285, [[`${m}² = ${m * m}`, C.blue]], 30) + '</g>';
+      }
+      return r;
+    } };
+}
+const layText = 'Повертаємо квадрат і кладемо його. Кожна клітинка стає кубиком: це один шар.';
+const ex1 = expr({
+  tex: '3 · 2³ + 2 · 4²', opts: ['280', '34', '56', '36'], ans: '56', cube: 2, sq: 4, cx: 165, sx: 355, mid: 228,
+  r0: [[95, '3'], [128, '·'], [165, '2', C.orange, '3'], [228, '+'], [285, '2'], [318, '·'], [355, '4', C.blue, '2']],
+  r1: [[95, '3'], [128, '·'], [165, '8', C.orange], [228, '+'], [285, '2'], [318, '·'], [360, '16', C.blue]],
+  r2: [[130, '24'], [228, '+'], [325, '32']], pairs: [[130, 110], [328, 130]],
+  steps: [['Тут є додавання, множення, квадрат і куб. З чого почати?', 800],
+    ['Починаємо з куба. 2³ - це 2 · 2 · 2. Спочатку 2 · 2: це квадрат, у ньому 4 клітинки.', 3200], [layText, 3400],
+    ['Множимо ще раз на 2: беремо 2 такі шари. 4 · 2 = 8 кубиків, отже, 2³ = 8.', 2600],
+    ['Тепер квадрат. 4² - це 4 · 4, у ньому 16 клітинок.', 3200], ['Записуємо знайдені числа на місце куба й квадрата.', 1600], ['Виконуємо множення: 3 · 8 = 24 і 2 · 16 = 32.', 1800], ['Залишилося додавання: 24 + 32 = 56. Відповідь: В.', 1400]],
+  how: "Порядок дій такий: спочатку квадрат і куб, потім множення й ділення, і лише потім додавання й віднімання. Маленька цифра вгорі показує, скільки разів число взято множником. Квадрат числа - це клітинки у квадраті, а куб числа - це кубики у справжньому кубі.",
+  sol: "3 · 2³ + 2 · 4² = 3 · 8 + 2 · 16 = 24 + 32 = 56.\nВідповідь: В. 56"
+});
+const ex2 = expr({
+  tex: '4³ - 3² · 6', opts: ['330', '55', '24', '10'], ans: '10', cube: 4, sq: 3, cx: 115, sx: 260, mid: 225,
+  r0: [[115, '4', C.orange, '3'], [190, '−'], [260, '3', C.blue, '2'], [306, '·'], [345, '6']],
+  r1: [[115, '64', C.orange], [190, '−'], [260, '9', C.blue], [306, '·'], [345, '6']],
+  r2: [[115, '64'], [190, '−'], [303, '54']], pairs: [[303, 130]],
+  steps: [['Тут є віднімання, множення, квадрат і куб. З чого почати?', 800],
+    ['Починаємо з куба. 4³ - це 4 · 4 · 4. Спочатку 4 · 4: це квадрат, у ньому 16 клітинок.', 3800], [layText, 3400],
+    ['Множимо ще раз на 4: беремо 4 такі шари. 16 · 4 = 64 кубики, отже, 4³ = 64.', 4200],
+    ['Тепер квадрат. 3² - це 3 · 3, у ньому 9 клітинок.', 2800], ['Записуємо знайдені числа на місце куба й квадрата.', 1600], ['Виконуємо множення: 9 · 6 = 54. Число 64 переписуємо.', 1800], ['Залишилося віднімання: 64 - 54 = 10. Відповідь: Г.', 1400]],
+  how: "Порядок дій такий: спочатку квадрат і куб, потім множення й ділення, і лише потім додавання й віднімання. Маленька цифра вгорі показує, скільки разів число взято множником. Віднімання стоїть у записі першим, але виконуємо його останнім.",
+  sol: "4³ - 3² · 6 = 64 - 9 · 6 = 64 - 54 = 10.\nВідповідь: Г. 10"
+});
+
+/* ---------- 3. Квадрат ---------- */
+function square(o) {
+  const L = o.k === 2 ? 180 : 132, SQ = 200, x0 = 90, y0 = 90, n = o.side, lx = 350, ly = 130;
+  const src = [[[x0, y0 + SQ], [x0, y0]], [[x0, y0], [x0 + SQ, y0]], [[x0 + SQ, y0], [x0 + SQ, y0 + SQ]]].slice(0, o.k);
+  const col = [C.orange, C.blue, C.leaf];
+  return { task: o.task, opts: o.opts, how: o.how, sol: o.sol, steps: o.steps,
+    draw(s, p) {
+      const g = at(s, p), m = g(1, .1, .8);
+      let r = `<rect x="${x0}" y="${y0}" width="${SQ}" height="${SQ}" fill="#F7FBF8" stroke="${C.forest}" stroke-width="3"/>` + cells(n, x0, y0, SQ, g(3, 0, .85) * n * n);
+      src.forEach(([a, b], i) => {
+        const A = [lx + i * L, ly], B = [lx + (i + 1) * L, ly];
+        r += line(a, b, col[i], 7);
+        if (s) r += line([mix(a[0], A[0], m), mix(a[1], A[1], m)], [mix(b[0], B[0], m), mix(b[1], B[1], m)], col[i], 9)
+          + (m === 1 ? line([A[0], ly - 12], [A[0], ly + 12], C.ink, 3) + line([B[0], ly - 12], [B[0], ly + 12], C.ink, 3) : '');
+        r += tx(lx + (i + .5) * L, ly + 38, n + ' см', { size: 26, fill: col[i], op: g(2, .3, 1) });
+      });
+      const W = lx + o.k * L / 2, a = g(4, 0, .6);
+      r += tx(W, ly - 28, `разом ${o.sum} см`, { size: 26, op: g(1, .7, 1) });
+      r += tx(W, 228, `${o.sum} : ${o.k} = ${n} (см) - одна сторона`, { size: 28, op: g(2, 0, .6) });
+      r += tx(x0 + SQ / 2, y0 + SQ + 34, n + ' см', { size: 26, op: g(2, .6, 1) });
+      if (a > 0) r += `<rect x="${W - 170}" y="256" width="340" height="60" rx="10" fill="#E3F3EA" stroke="${C.leaf}" stroke-width="3" opacity="${f(a)}"/>`;
+      r += tx(W, 297, `S = ${n} · ${n} = ${n * n} (см²)`, { size: 34, op: g(3, .6, 1) });
+      return r;
+    } };
+}
+const sq1 = square({ k: 2, side: 3, sum: 6,
+  task: 'Знайдіть площу квадрата, якщо сума довжин двох його сторін дорівнює 6 см.', opts: ['36 см²', '24 см²', '9 см²', '12 см²'],
+  steps: [['Дано квадрат. Сума двох його сторін - 6 см. Довжину однієї сторони ще не знаємо.', 800], ['Викладемо дві сторони в одну лінію. Разом вони мають 6 см.', 2400], ['У квадрата всі сторони рівні, тому ділимо 6 на 2. Сторона - 3 см.', 1800], ['Заповнюємо квадрат клітинками по 1 см²: 3 ряди по 3 клітинки.', 2800], ['У квадраті 9 клітинок, отже, його площа - 9 см². Відповідь: В.', 1200]],
+  how: "Щоб знайти площу квадрата, потрібна довжина однієї сторони. Усі сторони квадрата рівні, тому суму двох сторін ділимо на 2. Потім множимо сторону саму на себе. Площу вимірюємо у квадратних сантиметрах - це кількість клітинок усередині.",
+  sol: "1) 6 : 2 = 3 (см) - сторона квадрата;\n2) S = 3² = 9 (см²).\nВідповідь: В. 9 см²" });
+const sq2 = square({ k: 3, side: 6, sum: 18,
+  task: 'Знайдіть площу квадрата, якщо сума довжин трьох його сторін дорівнює 18 см.', opts: ['36 см²', '24 см²', '144 см²', '48 см²'],
+  steps: [['Дано квадрат. Сума трьох його сторін - 18 см. Довжину однієї сторони ще не знаємо.', 800], ['Викладемо три сторони в одну лінію. Разом вони мають 18 см.', 2400], ['У квадрата всі сторони рівні, тому ділимо 18 на 3. Сторона - 6 см.', 1800], ['Заповнюємо квадрат клітинками по 1 см²: 6 рядів по 6 клітинок.', 3400], ['У квадраті 36 клітинок, отже, його площа - 36 см². Відповідь: А.', 1200]],
+  how: "Щоб знайти площу квадрата, потрібна довжина однієї сторони. Усі сторони квадрата рівні, тому суму трьох сторін ділимо на 3. Потім множимо сторону саму на себе. Площу вимірюємо у квадратних сантиметрах - це кількість клітинок усередині.",
+  sol: "1) 18 : 3 = 6 (см) - сторона квадрата;\n2) S = 6² = 36 (см²).\nВідповідь: А. 36 см²" });
+
+/* ---------- 4. Паралелепіпед ---------- */
+function box(o) {
+  const w = o.len * o.u, h = o.h * o.u, x0 = o.x0, y0 = 300, K = o.wid, dz = o.dz, D = K * dz;
+  /* верхня й бічна грані від глибини 0 до d */
+  const sides = (d, top, side) => poly([[x0, y0 - h], [x0 + w, y0 - h], [x0 + w + d * .8, y0 - h - d * .6], [x0 + d * .8, y0 - h - d * .6]], top, '#5B4500', 2)
+    + poly([[x0 + w, y0], [x0 + w + d * .8, y0 - d * .6], [x0 + w + d * .8, y0 - h - d * .6], [x0 + w, y0 - h]], side, '#5B4500', 2);
+  return { task: o.task, how: o.how, sol: o.sol, steps: o.steps,
+    draw(s, p) {
+      const g = at(s, p), k = s < 3 ? 0 : s > 3 ? K : clamp(p / .85) * K, full = Math.floor(k + 1e-6), d = k * dz;
+      let r = sides(D, '#F3F8F5', '#DCEAE1');
+      if (s >= 3) {
+        r += sides(d, FACE[1], FACE[2]);
+        for (let i = 1; i <= full && i < K; i++) { const a = i * dz * .8, b = i * dz * .6; r += line([x0 + a, y0 - h - b], [x0 + w + a, y0 - h - b], '#5B4500', 1.5) + line([x0 + w + a, y0 - h - b], [x0 + w + a, y0 - b], '#5B4500', 1.5); }
+      }
+      r += `<rect x="${x0}" y="${y0 - h}" width="${w}" height="${h}" fill="${tint('#E9F3ED', FACE[0], g(2, 0, .5))}" stroke="#5B4500" stroke-width="2"/>`;
+      r += line([x0, y0], [x0, y0 - h], C.orange, 7) + tx(x0 - 12, y0 - h / 2 + 8, o.h + ' см', { size: 26, fill: C.orange, anchor: 'end' });
+      /* довжину складаємо з частин */
+      if (s === 1) {
+        let a = 0; o.bits.forEach(([b, t, c], i) => { const n = o.bits.length, q = seg(p, i / n * .75, (i + 1) / n * .75), X = x0 + a * o.u; a += b;
+          if (q > 0) r += line([X, y0], [X + b * o.u * q, y0], c, 7) + line([X + b * o.u * q, y0 - 9], [X + b * o.u * q, y0 + 5], C.ink, 2.5) + tx(X + b * o.u / 2, y0 - 12, t, { size: 22, fill: c, op: q }); });
+      } else r += line([x0, y0], [x0 + w, y0], C.blue, 7);
+      const known = s > 1 || (s === 1 && p > .8);
+      r += tx(x0 + w / 2, y0 + 36, known ? o.len + ' см' : 'довжина - ?', { size: 26, fill: C.blue });
+      r += tx(x0 + w / 2, y0 - h / 2 + 10, o.len * o.h + ' см²', { size: 30, op: g(2, .4, 1) });
+      r += line([x0 + w, y0], [x0 + w + D * .8, y0 - D * .6], C.red, 7) + tx(x0 + w + D * .4 + 16, y0 - D * .3 + 26, s < 4 ? 'ширина - ?' : K + ' см', { size: 26, fill: C.red, anchor: 'start' });
+      r += calc(o.c[s], s ? seg(p, 0, .3) : 1);
+      if (s === 3) r += tx(400, 76, full ? `${shr(full)}: ${full * o.len * o.h} см³` : "об'єм одного шару: " + o.len * o.h + ' см³', { size: 25, fill: C.muted });
+      if (s === 4) r += tx(400, 76, o.chk, { size: 25, fill: C.muted, op: seg(p, .4, 1) });
+      if (o.foot) r += tx(790, 344, o.foot, { size: 16, fill: C.muted, anchor: 'end' });
+      return r;
+    } };
+}
+const bx1 = box({ len: 20, h: 16, wid: 10, u: 9.2, x0: 280, dz: 9, bits: [[16, '16', C.orange], [4, '+4', C.blue]],
+  task: "Висота прямокутного паралелепіпеда дорівнює 16 см, а довжина - на 4 см більша за висоту. Знайдіть ширину прямокутного паралелепіпеда, якщо його об'єм дорівнює 3200 см³.",
+  c: ['V = 3200 см³', '16 + 4 = 20 (см) - довжина', '20 · 16 = 320 (см²)', '3200 : 320 = ?', '3200 : 320 = 10 (см) - ширина'], chk: 'перевірка: 20 · 10 · 16 = 3200 (см³)',
+  steps: [["Ось наш паралелепіпед. Відомо його висоту й об'єм, а довжину й ширину треба знайти.", 800], ['Довжина на 4 см більша за висоту: відкладаємо 16 см і ще 4 см. Разом 20 см.', 2600], ['Множимо довжину на висоту: це площа передньої грані - 320 см².', 1600], ["Заповнюємо паралелепіпед шарами завтовшки 1 см. В одному шарі 320 см³. Скільки шарів у 3200 см³?", 6500], ['Вийшло 10 шарів по 1 см. Отже, ширина - 10 см.', 1500]],
+  how: "Об'єм паралелепіпеда - це добуток довжини, ширини й висоти. Довжину й висоту знаємо, тому множимо їх і дізнаємося, скільки кубічних сантиметрів в одному шарі завтовшки 1 см. Потім ділимо весь об'єм на один шар. Кількість шарів і є шириною.",
+  sol: "1) 16 + 4 = 20 (см) - довжина;\n2) 20 · 16 = 320 (см²) - площа передньої грані;\n3) 3200 : 320 = 10 (см) - ширина.\nВідповідь: 10 см." });
+const bx2 = box({ len: 60, h: 15, wid: 2, u: 8, x0: 110, dz: 48, foot: 'ширину на малюнку збільшено', bits: [[15, '15', C.orange], [15, '15', C.blue], [15, '15', C.orange], [15, '15', C.blue]],
+  task: "Висота прямокутного паралелепіпеда дорівнює 15 см, а довжина - у 4 рази більша за висоту. Знайдіть ширину прямокутного паралелепіпеда, якщо його об'єм дорівнює 1800 см³.",
+  c: ['V = 1800 см³', '15 · 4 = 60 (см) - довжина', '60 · 15 = 900 (см²)', '1800 : 900 = ?', '1800 : 900 = 2 (см) - ширина'], chk: 'перевірка: 60 · 2 · 15 = 1800 (см³)',
+  steps: [["Ось наш паралелепіпед. Відомо його висоту й об'єм, а довжину й ширину треба знайти.", 800], ['Довжина у 4 рази більша за висоту: відкладаємо по 15 см чотири рази. Разом 60 см.', 3400], ['Множимо довжину на висоту: це площа передньої грані - 900 см².', 1600], ["Заповнюємо паралелепіпед шарами завтовшки 1 см. В одному шарі 900 см³. Скільки шарів у 1800 см³?", 3800], ['Вийшло 2 шари по 1 см. Отже, ширина - 2 см.', 1500]],
+  how: "Довжина у 4 рази більша за висоту, тому висоту множимо на 4. Об'єм паралелепіпеда - це добуток довжини, ширини й висоти. Множимо довжину на висоту й дізнаємося, скільки кубічних сантиметрів в одному шарі завтовшки 1 см. Потім ділимо весь об'єм на один шар.",
+  sol: "1) 15 · 4 = 60 (см) - довжина;\n2) 60 · 15 = 900 (см²) - площа передньої грані;\n3) 1800 : 900 = 2 (см) - ширина.\nВідповідь: 2 см." });
+
+/* ---------- 5. Площа фігури ---------- */
+function shape(o) {
+  const x = 70, y = 75, { W, H, cw, ch } = o;
+  const cut = [[x, y], [x + W - cw, y + H - ch]], dst = [[470, 95], [620, 95]];
+  return { task: 'Знайдіть площу фігури, зображеної на малюнку.', how: o.how, sol: o.sol, steps: o.steps,
+    draw(s, p) {
+      const g = at(s, p), fill = g(1, .1, .7);
+      let r = `<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#CFE3D6"/>`;
+      cut.forEach(([a, b], i) => {
+        r += `<rect x="${a}" y="${b}" width="${cw}" height="${ch}" fill="#fff"/>`;
+        if (s < 2 + i) r += `<rect x="${a}" y="${b}" width="${cw}" height="${ch}" fill="#CFE3D6" opacity="${f(fill)}"/>`;
+      });
+      const [A, B] = cut, pts = [[x + cw, y], [x + W, y], [x + W, y + H - ch], [x + W - cw, y + H - ch], [x + W - cw, y + H], [x, y + H], [x, y + ch], [x + cw, y + ch]];
+      r += poly(pts, 'none', C.forest, 3);
+      r += `<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="none" stroke="${C.forest}" stroke-width="3" opacity="${s ? f(Math.max(.25, s === 1 ? fill : .25)) : .15}"/>`;
+      const lb = (X, Y, t, c = C.forest) => tx(X, Y, t, { size: 28, fill: c });
+      r += lb(x - 22, y + H / 2 + 8, 'a') + lb(x + W / 2, y + H + 32, o.bot);
+      r += lb(A[0] + cw / 2, A[1] + ch + 26, 'c', C.orange) + lb(A[0] + cw + 16, A[1] + ch / 2 + 8, o.side, C.orange)
+        + lb(B[0] + cw / 2, B[1] - 10, 'c', C.orange) + lb(B[0] - 16, B[1] + ch / 2 + 8, o.side, C.orange);
+      cut.forEach(([a, b], i) => {
+        if (s < 2 + i) return;
+        const m = g(2 + i, .25, .9), X = mix(a, dst[i][0], m), Y = mix(b, dst[i][1], m);
+        r += `<rect x="${f(X)}" y="${f(Y)}" width="${cw}" height="${ch}" fill="${FACE[0]}" stroke="${C.orange}" stroke-width="3"/>` + tx(X + cw / 2, Y + ch / 2 + 9, o.piece, { size: 26, fill: C.orange, op: seg(m, .6, 1) });
+      });
+      r += parts(585, 240, [['S = ' + o.whole], [s >= 2 ? ' - ' + o.piece : '', C.orange], [s >= 3 ? ' - ' + o.piece : '', C.orange]], 34, g(1, .5, 1));
+      if (s >= 4) r += `<rect x="470" y="262" width="230" height="56" rx="10" fill="#E3F3EA" stroke="${C.leaf}" stroke-width="3" opacity="${f(g(4, 0, .6))}"/>` + tx(585, 301, o.fin, { size: 36, op: g(4, 0, .6) });
+      return r;
+    } };
+}
+const sh1 = shape({ W: 320, H: 200, cw: 68, ch: 68, side: 'c', bot: 'b', whole: 'ab', piece: 'c²', fin: 'S = ab - 2c²',
+  steps: [['У прямокутника вирізано два кути. Готової формули для такої фігури немає. Що робити?', 800], ['Уявімо цілий прямокутник, без вирізів. Його площа - a · b.', 2000], ['Вирізаємо перший квадрат зі стороною c. Віднімаємо його площу - c².', 2600], ['Вирізаємо другий такий самий квадрат. Ще раз віднімаємо c².', 2600], ['Двічі відняли по c², тобто разом 2c². Це і є відповідь.', 1400]],
+  how: "Складну фігуру доповнюємо до простої, площу якої вміємо знаходити. Потім віднімаємо те, чого насправді немає. Тут від прямокутника <i>ab</i> відняли два однакові квадрати по <i>c</i>². У відповіді буде вираз із буквами, бо розміри дано буквами.",
+  sol: "Площа прямокутника: ab;\nплоща одного вирізаного квадрата: c²;\nвирізаних квадратів два: 2c².\nВідповідь: S = ab - 2c²." });
+const sh2 = shape({ W: 220, H: 220, cw: 84, ch: 60, side: 'b', bot: 'a', whole: 'a²', piece: 'cb', fin: 'S = a² - 2cb',
+  steps: [['У квадрата вирізано два кути. Готової формули для такої фігури немає. Що робити?', 800], ['Уявімо цілий квадрат, без вирізів. Його площа - a · a, тобто a².', 2000], ['Вирізаємо перший прямокутник зі сторонами c і b. Віднімаємо його площу - cb.', 2600], ['Вирізаємо другий такий самий прямокутник. Ще раз віднімаємо cb.', 2600], ['Двічі відняли по cb, тобто разом 2cb. Це і є відповідь.', 1400]],
+  how: "Складну фігуру доповнюємо до простої, площу якої вміємо знаходити. Потім віднімаємо те, чого насправді немає. Вирізи тут - два однакові прямокутники зі сторонами <i>c</i> і <i>b</i>, тому площа одного вирізу - <i>cb</i>.",
+  sol: "Площа квадрата: a²;\nплоща одного вирізаного прямокутника: cb;\nвирізаних прямокутників два: 2cb.\nВідповідь: S = a² - 2cb." });
+
+/* ---------- 6*. Куб ---------- */
+const cu1 = {
+  task: "Куб має об'єм, удвічі більший за об'єм прямокутного паралелепіпеда. Знайдіть суму довжин усіх ребер куба, якщо виміри прямокутного паралелепіпеда: 4 см, 8 см, 1 см.",
+  steps: [["Дано паралелепіпед з вимірами 4 см, 8 см і 1 см. Про куб знаємо лише, що його об'єм удвічі більший.", 800], ["Об'єм паралелепіпеда: 4 · 8 · 1 = 32. Це 32 кубики по 1 см³.", 1600], ["Об'єм куба вдвічі більший, тому беремо два такі паралелепіпеди: 64 кубики.", 2000], ['Складаємо з 64 кубиків куб. Виходить 4 шари, у кожному - 4 ряди по 4 кубики.', 5000], ['Яке число треба взяти множником тричі, щоб вийшло 64? Перевіримо 4. Спочатку 4 · 4 = 16: це квадрат.', 3400], [layText, 3400], ['Беремо 4 такі шари: 16 · 4 = 64. Отже, 64 = 4³, і ребро куба - 4 см.', 4200], ['У куба 12 ребер, і всі вони рівні. Сума: 4 · 12 = 48 (см).', 4200]],
+  draw(s, p) {
+    const g = at(s, p), u = 29, ox = 45, oy = 310, tX = 15.2, L = [];
+    for (let k = 0; k < 2; k++) for (let x = 0; x < 8; x++) for (let z = 0; z < 4; z++) {
+      const op = k ? g(2, 0, .5) : 1; if (op <= 0) continue;
+      const n = k * 2 + (x > 3 ? 1 : 0), t = s < 3 ? 0 : s > 3 ? 1 : seg(p, n * .2 + (3 - z) * .02, n * .2 + .32 + (3 - z) * .02);
+      L.push([mix(x, tX + x % 4, t), mix(k * 4.3, n, t) + Math.sin(Math.PI * t) * 1.6, z, k ? FACEB : FACE, op]);
+    }
+    let r = cubes(L, ox, oy, u);
+    if (s < 3) r += tx(ox + 4 * u, oy + 30, '8 см', { size: 24, fill: C.blue }) + tx(ox - 6, oy - 8, '1 см', { size: 18, fill: C.orange, anchor: 'end' }) + tx(ox + 8 * u + 38, oy - 8, '4 см', { size: 24, fill: C.red, anchor: 'start' });
+    const P = (x, y, z) => [ox + (tX + x + z * DX) * u, oy - (y + z * DY) * u];
+    if (s >= 4 && s <= 6) r += pow3(4, 220, 300, 38, s - 4, p);
+    if (s >= 6) r += tx(P(2, 0, 0)[0], oy + 30, '4 см', { size: 24, fill: C.blue, op: g(6, .7, 1) });
+    if (s >= 7) {
+      const E = []; for (const a of [0, 4]) for (const b of [0, 4]) E.push([P(0, a, b), P(4, a, b), C.blue, a === 0 && b === 4]);
+      for (const a of [0, 4]) for (const b of [0, 4]) E.push([P(a, 0, b), P(a, 4, b), C.orange, a === 0 && b === 4]);
+      for (const a of [0, 4]) for (const b of [0, 4]) E.push([P(a, b, 0), P(a, b, 4), C.red, a === 0 && b === 0]);
+      const c = clamp(p / .85) * 12;
+      E.forEach(([a, b, col, hid], i) => { const o = clamp(c - i); if (o > 0) r += line(a, b, col, 6, hid ? '3 11' : '', o); });
+      const n = Math.min(12, Math.floor(c + 1e-6));
+      r += tx(220, 160, 'ребер: ' + n, { size: 32 }) + tx(220, 210, 'разом: ' + n * 4 + ' см', { size: 32 });
+    }
+    return r + calc(['V куба = 2 · V паралелепіпеда', 'V = 4 · 8 · 1 = 32 (см³)', "32 · 2 = 64 (см³) - об'єм куба", '64 = ? · ? · ?', '64 = 4 · 4 · ?', '64 = 4 · 4 · ?', '64 = 4 · 4 · 4 = 4³', '4 · 12 = 48 (см)'][s], s ? seg(p, 0, .25) : 1);
+  },
+  how: "Спершу знаходимо об'єм паралелепіпеда й множимо його на 2 - це об'єм куба. Далі шукаємо ребро: яке число треба взяти множником тричі, щоб вийшло 64? Це 4, бо 4 · 4 · 4 = 64. У куба 12 рівних ребер: 4 в ширину, 4 у висоту й 4 в глибину.",
+  sol: "1) V = 4 · 8 · 1 = 32 (см³) - об'єм паралелепіпеда;\n2) 32 · 2 = 64 (см³) - об'єм куба;\n3) 64 = 4³, отже, ребро куба - 4 см;\n4) 4 · 12 = 48 (см) - сума довжин усіх ребер.\nВідповідь: 48 см."
+};
+const cu2 = {
+  task: "Куб має об'єм, удвічі менший від об'єму прямокутного паралелепіпеда. Знайдіть суму площ усіх граней куба, якщо виміри прямокутного паралелепіпеда: 5 см, 10 см, 5 см.",
+  steps: [["Дано паралелепіпед з вимірами 5 см, 10 см і 5 см. Про куб знаємо лише, що його об'єм удвічі менший.", 800], ["Об'єм паралелепіпеда: 5 · 10 · 5 = 250. Це 250 кубиків по 1 см³.", 1500], ["Об'єм куба вдвічі менший, тому ділимо паралелепіпед на дві рівні частини.", 2800], ['Яке число треба взяти множником тричі, щоб вийшло 125? Перевіримо 5. Спочатку 5 · 5 = 25: це квадрат.', 3800], [layText, 3400], ['Беремо 5 таких шарів: 25 · 5 = 125. Отже, 125 = 5³, і ребро куба - 5 см.', 4600], ['Кожна грань куба - квадрат зі стороною 5 см. Площа однієї грані - 25 см².', 1800], ['У куба 6 однакових граней. Розгорнемо їх: 25 · 6 = 150 (см²).', 4200]],
+  draw(s, p) {
+    const g = at(s, p), u = 27, ox = 85, oy = 300, m = g(2, .05, .5), away = g(2, .6, 1);
+    let r = '';
+    if (s < 2) r = block(10, 5, 5, ox, oy, u);
+    else { if (away < 1) r += block(5, 5, 5, ox + (5 + m * 3.4 + away * 2) * u, oy, u, FACE, 1 - away); r += block(5, 5, 5, ox, oy, u, m > 0 ? FACEB : FACE); }
+    if (s < 2) r += tx(ox + 5 * u, oy + 32, '10 см', { size: 24, fill: C.blue }) + tx(ox - 10, oy - 2.2 * u, '5 см', { size: 24, fill: C.orange, anchor: 'end' }) + tx(ox + 11.6 * u + 8, oy - 10, '5 см', { size: 24, fill: C.red, anchor: 'start' });
+    if (s >= 3 && s <= 5) r += pow3(5, 600, 300, 31, s - 3, p);
+    if (s >= 5) r += tx(ox + 2.5 * u, oy + 32, '5 см', { size: 24, fill: C.blue, op: g(5, .7, 1) });
+    if (s >= 6) r += `<rect x="${ox}" y="${oy - 5 * u}" width="${5 * u}" height="${5 * u}" fill="${C.sun}" opacity="${f(g(6, 0, .5) * .85)}" stroke="${C.forest}" stroke-width="4"/>` + tx(ox + 2.5 * u, oy - 2.2 * u, '25 см²', { size: 28, op: g(6, .3, .8) });
+    if (s >= 7) {
+      const q = 80, X = 395, Y = 80, G = [[1, 1], [0, 1], [2, 1], [3, 1], [1, 0], [1, 2]];
+      G.forEach(([a, b], i) => { const o = seg(p, i * .13, i * .13 + .22); if (o <= 0) return;
+        const x = mix(ox + 25, X + a * q, o), y = mix(oy - 110, Y + b * q, o);
+        r += `<g opacity="${f(clamp(o * 2))}"><rect x="${f(x)}" y="${f(y)}" width="${q}" height="${q}" fill="${C.sun}" stroke="${C.forest}" stroke-width="3"/>${tx(x + q / 2, y + q / 2 + 9, '25', { size: 28 })}</g>`; });
+    }
+    return r + calc(['V куба = V паралелепіпеда : 2', 'V = 5 · 10 · 5 = 250 (см³)', "250 : 2 = 125 (см³) - об'єм куба", '125 = 5 · 5 · ?', '125 = 5 · 5 · ?', '125 = 5 · 5 · 5 = 5³', 'S = 5 · 5 = 25 (см²) - одна грань', '25 · 6 = 150 (см²)'][s], s ? seg(p, 0, .25) : 1);
+  },
+  how: "Спершу знаходимо об'єм паралелепіпеда й ділимо його на 2 - це об'єм куба. Далі шукаємо ребро: яке число треба взяти множником тричі, щоб вийшло 125? Це 5. Кожна грань куба - квадрат, і таких граней 6, тому площу однієї множимо на 6.",
+  sol: "1) V = 5 · 10 · 5 = 250 (см³) - об'єм паралелепіпеда;\n2) 250 : 2 = 125 (см³) - об'єм куба;\n3) 125 = 5³, отже, ребро куба - 5 см;\n4) 5² · 6 = 25 · 6 = 150 (см²) - сума площ усіх граней.\nВідповідь: 150 см²."
+};
+
+/* ---------- вкладки ---------- */
+const TH = '#A8D5B8';
+const TABS = [
+  ['1', 'Піраміда', 'Завдання 1. Трикутна піраміда', [pyrF, pyrE], `<path d="M40 4L12 34 46 40zM40 4L68 30 46 40z" fill="none" stroke="${TH}" stroke-width="3" stroke-linejoin="round"/>`],
+  ['2', 'Порядок дій', 'Завдання 2. Порядок дій з квадратом і кубом', [ex1, ex2], `<text x="40" y="33" text-anchor="middle" font-size="30" font-weight="700" fill="${TH}" font-family="Bahnschrift, sans-serif">2³ 4²</text>`],
+  ['3', 'Площа квадрата', 'Завдання 3. Площа квадрата', [sq1, sq2], `<path d="M22 3h36v36H22zM34 3v36M46 3v36M22 15h36M22 27h36" fill="none" stroke="${TH}" stroke-width="2.5"/>`],
+  ['4', "Ширина за об'ємом", "Завдання 4. Ширина паралелепіпеда за об'ємом", [bx1, bx2], `<path d="M12 14h42v25H12zM12 14L26 4h42L54 14M68 4v25L54 39" fill="none" stroke="${TH}" stroke-width="3" stroke-linejoin="round"/>`],
+  ['5', 'Площа фігури', 'Завдання 5. Площа фігури з вирізами', [sh1, sh2], `<path d="M26 4h44v24H56v12H10V16h16z" fill="none" stroke="${TH}" stroke-width="3" stroke-linejoin="round"/>`],
+  ['6*', 'Куб', 'Додаткове завдання 6*. Куб і паралелепіпед', [cu1, cu2], `<path d="M22 14h26v25H22zM22 14L32 4h26L48 14M58 4v25L48 39" fill="none" stroke="${TH}" stroke-width="3" stroke-linejoin="round"/>`]
+];
+$('nav').innerHTML = TABS.map((t, i) => `<button data-t="${i}"><span class="thumb"><svg viewBox="0 0 80 43" aria-hidden="true">${t[4]}</svg></span><span class="cap"><b>${t[0]}</b>${t[1]}</span></button>`).join('');
+
+/* ---------- програвач кроків ---------- */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let tab = 0, vr = 0, S = null, step = 0, p = 1, mode = 'stop', wait = 0, last = 0, raf = 0;
+const N = () => S.steps.length;
+/* вирази й одиниці не розриваються між рядками */
+const nb = s => s.replace(/([\da-z²³]) - (?=[\da-z])/g, '$1 − ').replace(/(\d[²³]?) ([·=:+-]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/(\d) (?=см)/g, '$1\u00a0');
+function paint() { $('svg').innerHTML = S.draw(step, p); }
+function ui() {
+  $('say').textContent = nb(S.steps[step][0]);
+  $('count').textContent = `Крок ${step + 1} з ${N()}`;
+  const end = step === N() - 1 && mode === 'stop' && p === 1;
+  $('play').textContent = mode !== 'stop' ? 'Пауза' : end ? 'Спочатку' : step === 0 ? 'Почати' : 'Продовжити';
+  $('prev').disabled = step === 0; $('next').disabled = step === N() - 1;
+}
+function stop() { mode = 'stop'; cancelAnimationFrame(raf); raf = 0; }
+function go(k, q) { step = k; p = reduce ? 1 : q; wait = 0; }
+function run(m) { mode = m; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+function tick(now) {
+  const dt = Math.max(0, Math.min(now - last, 100)); last = now;
+  if (p < 1) { p = Math.min(1, p + dt / S.steps[step][1]); paint(); }
+  else if (mode === 'one' || step === N() - 1) { stop(); ui(); return; }
+  else { wait += dt; if (wait > 1500 + S.steps[step][0].length * 28) { go(step + 1, 0); paint(); ui(); } }
+  raf = requestAnimationFrame(tick);
+}
+function play() {
+  if (mode !== 'stop') stop();
+  else if (step === N() - 1 && p === 1) { go(0, 1); paint(); run('auto'); }
+  else { if (p === 1 && step < N() - 1) go(step + 1, 0); paint(); run('auto'); }
+  ui();
+}
+function next() { if (step < N() - 1) { stop(); go(step + 1, 0); paint(); run('one'); ui(); } }
+function prev() { if (step > 0) { stop(); go(step - 1, 1); paint(); ui(); } }
+function open(t, v) {
+  stop(); tab = t; vr = v; S = TABS[t][3][v]; go(0, 1);
+  document.querySelectorAll('#nav button').forEach((b, i) => { b.classList.toggle('on', i === t); b.setAttribute('aria-current', i === t); });
+  document.querySelectorAll('#vars button').forEach((b, i) => b.classList.toggle('on', i === v));
+  $('h').textContent = TABS[t][2];
+  $('task').innerHTML = `<p>${nb(S.task)}</p>` + (S.opts ? `<div class="opts">${S.opts.map((o, i) => `<span><b>${'АБВГ'[i]}.</b> ${o}</span>`).join('')}</div>` : '');
+  $('how').innerHTML = nb(S.how); $('sol').textContent = nb(S.sol).replace(/\u00a0=\u00a0/g, '\u00a0= ');
+  $('sol').hidden = true; $('solb').textContent = "Показати розв'язання"; $('solb').setAttribute('aria-expanded', false);
+  paint(); ui();
+}
+$('nav').onclick = e => { const b = e.target.closest('button'); if (b) { open(+b.dataset.t, vr); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if ($('play').getBoundingClientRect().bottom > innerHeight) $('h').scrollIntoView(); } };
+$('vars').onclick = e => { const b = e.target.closest('button'); if (b) open(tab, +b.dataset.v); };
+$('play').onclick = play; $('next').onclick = next; $('prev').onclick = prev;
+$('solb').onclick = () => { const h = $('sol').hidden = !$('sol').hidden; $('solb').textContent = h ? "Показати розв'язання" : "Сховати розв'язання"; $('solb').setAttribute('aria-expanded', !h); };
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  else if (e.key === ' ' && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); play(); }
+});
+open(0, 0);
+</script>
+</body>
+</html>
