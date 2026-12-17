@@ -51,6 +51,9 @@
   .btn { font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 6px 14px;
     border: 2px solid var(--leaf); background: #fff; color: var(--forest); }
   .btn:hover { background: #E6F3EA; }
+  .askrow { text-align: center; margin: 6px 0 10px; min-height: 0; }
+  .askb { font-size: 1.1rem; padding: 10px 22px; border: 2px solid #F2B705; background: #FFF6D6; }
+  .askb:hover { background: #FFE9A0; }
   .theory { margin-top: 22px; }
   .hint { margin: 0 0 12px; color: var(--muted); font-size: .92rem; }
   .ext { font: 700 .95em var(--mono); color: var(--blue); }
@@ -377,7 +380,7 @@ U.down = () => {
   s += box(X[4], `<g${on(w([0, 10]))}>${T(X[4], 198, '?', 'big', 'style="font-size:34px;fill:#C8641E"')}</g><g class="pop"${on(w([10, 15]))}><g>${T(X[4], 198, '10', 'big', 'style="font-size:34px"')}</g></g>`, w([10, 11.8]));
   D.forEach((d, i) => { const a = X[i] + 10, b = X[i + 1] - 10; s += `<g${on(w([tt[i], 15]))}><path d="M${a} 146Q${(a + b) / 2} 76 ${b} 144" fill="none" stroke="#C8641E" stroke-width="3" marker-end="url(#arr)"/>${T((a + b) / 2, 100, d, 'big', 'style="fill:#C8641E"')}</g>`; });
   s += `<g class="pop"${on(w([7.5, 15]))}><g>${T(360, 272, 'Щоразу віднімаємо на 5 більше', 'big', 'style="font-size:22px"')}</g></g>`;
-  return { k, svg: s, label: 'спадна закономірність: числа зменшуються за правилом', subs: [[0, 'Числа зменшуються. Яке буде наступним?'], [1.5, '60 - 5 = 55.'], [3.5, '55 - 10 = 45.'], [5.5, '45 - 15 = 30.'], [7.5, 'Віднімали 5, 10, 15. Отже, далі віднімаємо 20.'], [10, '30 - 20 = 10.'], [12, 'Було: 60, 55, 45, 30. Стало: наступне число 10.']] };
+  return { k, svg: s, label: 'спадна закономірність: числа зменшуються за правилом', subs: [[0, 'Числа зменшуються. Яке буде наступним?'], [1.5, '60 - 5 = 55.'], [3.5, '55 - 10 = 45.'], [5.5, '45 - 15 = 30.'], [6.6, 'Яке число буде наступним?'], [7.5, 'Віднімали 5, 10, 15. Отже, далі віднімаємо 20.'], [10, '30 - 20 = 10.'], [12, 'Було: 60, 55, 45, 30. Стало: наступне число 10.']], ask: 7.2 };
 };
 
 U.cycle = () => {
@@ -387,7 +390,7 @@ U.cycle = () => {
   s += `<g${on(w([6.8, 10.5]))}><rect x="${X(9) - 25}" y="${y - 25}" width="50" height="50" rx="6" fill="#fff" stroke="#C8641E" stroke-width="2.5" stroke-dasharray="6 4"/>${T(X(9), y + 11, '?', 'big', 'style="fill:#C8641E"')}</g><g class="pop"${on(w([10.5, 14]))}><g>${fig(9, X(9))}</g></g>` + `<g${on(w([6.8, 14]))}>${T(X(9), 216, 10, 'ts')}</g>`;
   for (let g = 0; g < 3; g++) { const a = X(g * 3) - 28, b = X(g * 3 + 2) + 28; s += `<g${on(w([7 + g * .6, 14]))}><path d="M${a} 236v10H${b}v-10" fill="none" stroke="#C8641E" stroke-width="3"/>${T((a + b) / 2, 272, 'група ' + (g + 1), 't', 'style="fill:#C8641E"')}</g>`; }
   s += `<rect${on(w([10.5, 14]))} x="${X(9) - 33}" y="${y - 33}" width="66" height="66" rx="8" fill="none" stroke="#F2B705" stroke-width="4"/>`;
-  return { k, svg: s, label: 'циклічна закономірність: група фігур повторюється', subs: [[0, 'Фігури стають у ряд.'], [2.7, 'Після трикутника знову квадрат.'], [7, 'Та сама група з трьох фігур повторюється по колу.'], [8.8, 'Яка фігура буде десятою?'], [10.5, 'Після трикутника завжди квадрат. Було: 9 фігур. Стало: десята - квадрат.']] };
+  return { k, svg: s, label: 'циклічна закономірність: група фігур повторюється', subs: [[0, 'Фігури стають у ряд.'], [2.7, 'Після трикутника знову квадрат.'], [7, 'Та сама група з трьох фігур повторюється по колу.'], [8.8, 'Яка фігура буде десятою?'], [10.5, 'Після трикутника завжди квадрат. Було: 9 фігур. Стало: десята - квадрат.']], ask: 9.6 };
 };
 
 U.combo = () => {
@@ -409,7 +412,7 @@ U.combo = () => {
   const O = ['HS', 'VSLD', 'HSLD', 'VLD', 'HLD', 'SLD', 'VS'], OP = [[420, 92], [508, 92], [596, 92], [684, 92], [464, 226], [552, 226], [640, 226]];
   s += `<path d="M352 14v292" stroke="#C9DDD0" stroke-width="2"/>` + T(552, 22, 'Варіанти відповіді', 'ts');
   O.forEach((els, i) => { const [x, y] = OP[i]; s += (i === 2 ? `<rect${on(w([r3 + 3.2, 18]))} x="${x - 40}" y="${y - 44}" width="80" height="90" rx="10" fill="#FFE9A0" stroke="#B88300" stroke-width="3"/>` : '') + `<circle cx="${x - 30}" cy="${y - 36}" r="11" fill="#fff" stroke="#9B59B6" stroke-width="2"/>` + T(x - 30, y - 31, i + 1, 'ts', 'style="fill:#17261D"') + pic(els, x, y + 4, .85); });
-  return { k, svg: s, label: 'складена закономірність: третій малюнок утворюють два перші', subs: [[0, 'Знайди правило в кожному рядку.'], [1, 'Рядок I: малюнки А і Б накладаємо один на одний.'], [2.6, 'Вийшов малюнок В.'], [4.2, 'Рядок II: те саме правило.'], [7.4, 'Рядок III: накладаємо малюнки А і Б.'], [9.8, 'Вийшли овал, коло, лінія і точка.'], [10.6, 'Це малюнок 3. Було: знак «?». Стало: малюнок 3.']] };
+  return { k, svg: s, label: 'складена закономірність: третій малюнок утворюють два перші', subs: [[0, 'Знайди правило в кожному рядку.'], [1, 'Рядок I: малюнки А і Б накладаємо один на одний.'], [2.6, 'Вийшов малюнок В.'], [4.2, 'Рядок II: те саме правило.'], [7.1, 'Який малюнок має бути замість знака «?»?'], [7.4, 'Рядок III: накладаємо малюнки А і Б.'], [9.8, 'Вийшли овал, коло, лінія і точка.'], [10.6, 'Це малюнок 3. Було: знак «?». Стало: малюнок 3.']], ask: 7.3 };
 };
 
 U.forever = () => {
@@ -486,13 +489,27 @@ const units = $$('[data-u]').map(u => {
   const o = U[u.dataset.u](), k = o.k;
   u.className = 'unit'; u._d = k.D * 1000; u._t0 = 0;
   u.innerHTML = `<div class="scene"><svg viewBox="0 0 720 320" role="img" aria-label="Анімація: ${o.label}">${o.svg}</svg></div><p class="subs" data-steps="${k.s(o.subs)}"></p>`
+    + (o.ask != null ? `<p class="askrow"><button class="btn askb" hidden>Показати відповідь</button></p>` : '')
     + (o.todo ? `<h3 class="dohead">Що натиснути</h3><ol class="do">${o.todo.map(([w, t]) => `<li data-hi="${w}">${t}</li>`).join('')}</ol>` : '');
+  /* пауза на питанні: сцена стоїть, доки не натиснуть «Показати відповідь» */
+  if (o.ask != null) {
+    u._ask = o.ask * 1000; u._ab = u.querySelector('.askb');
+    u._ab.onclick = () => { u._ok = true; u._t0 = performance.now() - u._ask; u._ab.hidden = true; frameAll(); };
+  }
   return u;
 });
-function frameAll() { const now = performance.now(); for (const u of units) if (u.offsetParent) apply(u, reduce ? .95 : window.__f != null ? window.__f : ((now - u._t0) % u._d) / u._d); }
+function fr(u, now) {
+  if (reduce) return .95;
+  if (window.__f != null) return window.__f;
+  let e = now - u._t0;
+  if (u._ask != null && !u._ok && e >= u._ask) { u._ab.hidden = false; return u._ask / u._d; }
+  if (e >= u._d) { u._t0 = now; e = 0; if (u._ask != null) { u._ok = false; u._ab.hidden = true; } }
+  return e / u._d;
+}
+function frameAll() { const now = performance.now(); for (const u of units) if (u.offsetParent) apply(u, fr(u, now)); }
 function loop() { frameAll(); requestAnimationFrame(loop); }
 setInterval(frameAll, 250);
-function startScenes() { const now = performance.now(); units.forEach(u => { if (u.offsetParent) u._t0 = now; }); frameAll(); }
+function startScenes() { const now = performance.now(); units.forEach(u => { if (u.offsetParent) { u._t0 = now; if (u._ask != null) { u._ok = false; u._ab.hidden = true; } } }); frameAll(); }
 
 /* ---------- вкладки ---------- */
 function openTab(id) {
@@ -510,7 +527,15 @@ $$('.subtabs button').forEach(b => b.onclick = () => {
   startScenes();
 });
 startScenes(); loop();
-document.querySelectorAll('[data-ans]').forEach(b => b.onclick = () => { const a = b.nextElementSibling; a.hidden = !a.hidden; b.textContent = a.hidden ? 'Показати відповідь' : 'Сховати відповідь'; });
+document.querySelectorAll('[data-ans]').forEach(b => b.onclick = () => {
+  const a = b.nextElementSibling; a.hidden = !a.hidden; b.textContent = a.hidden ? 'Показати відповідь' : 'Сховати відповідь';
+  /* відповідь у тексті відкрито: анімація цієї вкладки теж іде далі */
+  const u = b.closest('.sub, section').querySelector('.unit'); if (!a.hidden && u && u._ab && !u._ab.hidden) u._ab.click();
+});
+/* кнопка під анімацією відкриває й відповідь у тексті */
+document.querySelectorAll('.askb').forEach(k => k.addEventListener('click', () => {
+  const t = k.closest('.sub, section').querySelector('[data-ans]'); if (t && t.nextElementSibling.hidden) { t.nextElementSibling.hidden = false; t.textContent = 'Сховати відповідь'; }
+}));
 </script>
 </body>
 </html>
