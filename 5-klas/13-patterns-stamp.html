@@ -51,7 +51,7 @@
   .btn { font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 6px 14px;
     border: 2px solid var(--leaf); background: #fff; color: var(--forest); }
   .btn:hover { background: #E6F3EA; }
-  .askrow { text-align: center; margin: 6px 0 10px; min-height: 0; }
+  .askrow { text-align: right; margin: 6px 0 10px; max-width: none; }
   .askb { font-size: 1.1rem; padding: 10px 22px; border: 2px solid #F2B705; background: #FFF6D6; }
   .askb:hover { background: #FFE9A0; }
   .theory { margin-top: 22px; }
@@ -209,15 +209,19 @@
 
   <section id="t1">
     <h2>Чи можна «навчити» в'язальну машину створювати орнаменти?</h2>
+    <div class="subtabs"><button class="on" data-sub="s11">Як в'яже машина</button><button data-sub="s12">Обговоріть проблему</button></div>
+    <div class="sub on" id="s11">
     <div class="scene"><img id="knitPic" alt="В'язальна машина з полотном, на якому повторюється візерунок" style="display:block;width:100%;height:auto"></div>
     <div data-u="knit"></div>
     <div class="how"><b>Як це працює</b>Машині дають маленький шматочок орнаменту - візерунок. Машина повторює його в ряду, а потім ряд за рядом. Так із простого правила виходить велике полотно.</div>
+    </div>
+    <div class="sub" id="s12">
     <div class="theory">
-      <h3>Обговоріть проблему</h3>
       <div class="qa"><p><b>Чи можна «навчити» в'язальну машину створювати орнаменти?</b></p><button class="btn" data-ans>Показати відповідь</button><div class="ans" hidden>Так. Для цього машині дають програму, тобто алгоритм. Машина виконує його точно і стільки разів, скільки потрібно.</div></div>
       <div class="qa"><p><b>Які закономірності є в орнаментах?</b></p><button class="btn" data-ans>Показати відповідь</button><div class="ans" hidden>Ті самі фігури й кольори повторюються в однаковому порядку і на однаковій відстані одна від одної.</div></div>
       <div class="qa"><p><b>Які закономірності потрібно задати в програмі в'язальної машини?</b></p><button class="btn" data-ans>Показати відповідь</button><div class="ans" hidden>Який візерунок в'язати, якими кольорами, скільки петель між фігурами і що йде після чого.</div></div>
       <div class="qa"><p><b>Як вони мають повторюватись?</b></p><button class="btn" data-ans>Показати відповідь</button><div class="ans" hidden>Той самий візерунок повторюється багато разів: спочатку в ряду, а потім ряд за рядом, доки полотно не буде готове.</div></div>
+    </div>
     </div>
   </section>
 
