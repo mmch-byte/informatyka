@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лабораторія дробів. Математика, 5 клас</title>
+<title>Лабораторія математики. 5 клас, ІІ семестр</title>
 <style>
 </style>
 <style>
@@ -49,6 +49,16 @@
   .k-dock .k-it { font: 600 .82rem/1.15 var(--display); color: #E8ECF6; text-decoration: none; text-align: left; cursor: pointer; border: 0; display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 16px; background: rgba(8,11,20,.5); box-shadow: inset 0 2px 5px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.1); min-width: 122px; max-width: 200px; flex: 0 0 auto; }
   .k-dock .k-it:hover, .k-dock .k-it.cur { background: color-mix(in srgb, var(--acc) 30%, #10151F); }
   .k-dock small { display: block; font: 400 .74rem/1.2 var(--text); color: #B4BED3; margin-top: 2px; }
+
+  /* зали меню: кнопки зверху, увесь список тем унизу */
+  .halls .k-side { flex-direction: row; gap: 10px; } .k-hall[aria-pressed=true] { color: #1A2130; background: linear-gradient(#FFE9A8, #FFC53D); box-shadow: inset 0 1px 0 #fff, 0 4px 0 #A97B12, 0 10px 18px rgba(0,0,0,.4); }
+  .halls .k-mark { white-space: normal; width: max-content; max-width: 186px; text-align: center; padding: 6px 13px; border-radius: 18px; font-size: .84rem; } .halls .k-mark.wide { max-width: 236px; } .halls .k-mark i { display: none; }
+  .halls .k-dock { width: calc(100vw - 24px); max-width: 1500px; box-sizing: border-box; bottom: 12px; padding: 8px; gap: 10px; }
+  .k-grp { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); flex: var(--n) 1 0; min-width: 0; gap: 6px; padding: 5px; border-radius: 18px; } .k-grp.on { background: rgba(255,255,255,.13); } .k-grp > b { display: none; }
+  .halls .k-dock .k-it { min-width: 0; max-width: none; padding: 5px 7px 5px 5px; gap: 8px; font-size: .74rem; line-height: 1.12; border-radius: 13px; min-height: 46px; box-sizing: border-box; } .halls .k-dock .k-chip { --z: 34px; font-size: .84rem; font-family: var(--display); } .halls .k-dock .soon small { display: none; } .halls .k-dock .k-it.soon { opacity: .85; cursor: pointer; } .halls .k-dock .k-it:not(.soon) .k-chip { color: #fff; background: var(--leaf); }
+  @media (max-width: 1140px) { .halls .k-dock { gap: 4px; padding: 5px; } .halls .k-dock .k-it { font-size: .67rem; gap: 6px; padding: 4px; } .halls .k-dock .k-chip { --z: 26px; font-size: .74rem; border-radius: 7px; } .k-grp { gap: 4px; padding: 4px; } .halls .k-mark { font-size: .76rem; max-width: 158px; } }
+  @media (max-width: 960px), (max-aspect-ratio: 85/100) { .halls .k-dock { overflow-x: auto; } .k-grp { display: flex; flex: 0 0 auto; } .halls .k-dock .k-it { flex: 0 0 auto; max-width: 210px; font-size: .82rem; } .halls .k-dock .soon small { display: block; } }
+  @media (max-height: 700px) and (min-aspect-ratio: 86/100) { .halls .k-mark { font-size: .7rem; padding: 4px 8px; max-width: 136px; border-radius: 13px; } .halls .k-mark.wide { max-width: 180px; } .halls .k-top { padding-top: 12px; } .halls .k-dock { bottom: 6px; padding: 5px; } .k-grp { gap: 4px; padding: 3px; } .halls .k-dock .k-it { min-height: 36px; padding: 3px 5px; font-size: .67rem; } .halls .k-dock .k-chip { --z: 28px; } }
 
   /* об'ємний чип */
   .k-chip { --z: 46px; position: relative; flex: none; width: var(--z); height: var(--z); display: grid; place-items: center; font: 700 calc(var(--z) * .27)/1 var(--mono); color: #7F8BA5; border-radius: 9px; background: #151B29; box-shadow: inset 0 3px 6px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.12); }
@@ -148,6 +158,7 @@
 
   .no3d .k-stage .k-marks, .no3d .k-cv { display: none; }
   .no3d .k-dock { bottom: auto; top: 150px; flex-wrap: wrap; justify-content: center; width: min(1000px, calc(100vw - 24px)); max-height: calc(100vh - 170px); overflow-y: auto; }
+  .no3d.halls .k-dock { display: block; } .no3d .k-grp { display: flex; flex-wrap: wrap; background: none !important; } .no3d .k-grp > b { display: block; flex: 1 0 100%; margin: 10px 4px 2px; color: #FFF8EA; font: 600 1.2rem/1.2 var(--display); } .no3d .k-hall { display: none; } .no3d.halls .k-dock .soon small { display: block; } .no3d.halls .k-dock .k-it { flex: 1 1 260px; max-width: none; font-size: 1rem; padding: 10px; }
   .no3d .k-dock .k-it { font-size: 1.1rem; padding: 18px; max-width: none; flex: 1 1 260px; }
 
   @media (max-width: 900px) { .k-dock .k-it { min-width: 0; } }
@@ -159,7 +170,7 @@
   @media (max-width: 720px) {
     html, body { font-size: 17px; }
     .k-top { flex-wrap: wrap; gap: 10px; padding: 14px; } .k-top .k-name { order: 5; flex: 1 0 100%; } .k-name h1 { font-size: 1.4rem; } .k-name p { font-size: .88rem; }
-    .k-side { display: contents; }
+    .k-side { display: contents; } .halls .k-side { display: flex; flex: 1 0 100%; gap: 8px; margin-bottom: 6px; } .halls .k-side .k-btn { flex: 1 1 auto; padding: 9px 8px; font-size: .8rem; }
     .k-top .k-btn { font-size: .85rem; padding: 10px 13px; }
     .k-dock { left: 0; right: 0; transform: none; bottom: 12px; margin: 0 10px; width: auto; max-width: none; padding: 9px; border-radius: 20px; } .k-dock .k-chip { --z: 38px; }
     .k-win { inset: 0; border-radius: 0; padding: 6px; } .k-bar { gap: 9px; padding: 3px 2px 7px 4px; } .k-bar h2 { font-size: 1.08rem; } .k-bar .k-no { width: 36px; height: 36px; font-size: 1.05rem; border-radius: 11px; } .k-x { width: 44px; height: 40px; }
@@ -699,26 +710,58 @@ Object.assign(PROPS, (() => {
   /* ---------- для сцени й дверей ---------- */
   const auto = () => { const d = duo(3, 8); d.sign.p = [0, 2.1, -1.9]; const V = [[3, 8], [5, 8], [8, 8], [1, 2], [2, 3], [7, 6]], b = d.tick; return { n: d.n, tick(t) { const v = V[Math.floor(t / 2.6) % V.length]; d.set(v[0], v[1]); b(); } }; };
   function asks() { const C = ['#7344C0', '#F0922B', '#2F7FD6'].map((c, i) => { const q = cube('?', c, .95); q.p = [[-.6, .48, 0], [.6, .48, .1], [0, 1.44, 0]][i]; q.r[1] = [.15, -.2, .3][i]; return q; }); return { n: N(C), tick(t) { C[2].p[1] = 1.46 + Math.abs(Math.sin(t * 1.6)) * .3; C[2].r[1] = .3 + Math.sin(t * .8) * .5; } }; }
-  function pizzaBarrel() { const b = N([M(cyl(1, 2.1, .12), '#B9793B', [0, 1.1, 0], { ro: .6 }), ...[.35, 1.1, 1.85].map(y => M(cyl(1.05, .16, .04), '#7C8796', [0, y, 0], { me: 1, ro: .35 })), M(cyl(.86, .06, .03), '#FFC53D', [0, 2.16, 0], { ro: .15 }), plate('1 - 2/3', '#F7ECD8', 1.5, .42, '#5B3B00')]); b.k[5].p = [0, 1.45, 1.06]; return { n: b, tick() {} }; }
+  function pizzaBarrel() { const b = N([M(cyl(1, 2.1, .12), '#B9793B', [0, 1.1, 0], { ro: .6 }), ...[.35, 1.1, 1.85].map(y => M(cyl(1.05, .16, .04), '#7C8796', [0, y, 0], { me: 1, ro: .35 })), M(cyl(.86, .06, .03), '#FFC53D', [0, 2.16, 0], { ro: .15 }), label(1.6, .5, '#F7ECD8')]); b.k[5].set('1 - 2/3', '#5B3B00'); b.k[5].p = [0, 1.45, 1.06]; return { n: b, tick() {} }; }
   function halves() { const s = shares(), g = s.n.k[1]; g.p = [0, 0, 0]; const h = N([g]); return { n: h, tick(t) { const d = .12 + .2 * (1 - Math.cos(t * 1.3)) / 2; g.k.forEach(m => m.p = [m.d[0] * d, 0, m.d[1] * d]); } }; }
-  return { sign, label, cake, dish, shares, parts, party, duo, kinds, whole, cmp3, bars, rule, ray, auto, asks, pizzaBarrel, halves };
+  /* ---------- предмети для дверей § 26-34 ---------- */
+  const GOLD = '#FFC53D', INK = '#1E2636', tag = (s, w = 1.6, h = .5, at = [0, 2.75, 0]) => { const p = label(w, h, INK); p.set(s); p.p = at; return p; };
+  function pizza(n, got) { const h = PI / n, k = []; for (let i = 0; i < got; i++) { const s = N([M(sector('pzb', [[0, 0], [1.14, 0], [1.3, .07], [1.32, .2], [1.2, .29], [1.08, .2], [0, .17]], h), '#D08A3C', [0, 0, 0], { ro: .7 }), M(sector('pzc', [[0, .17], [1.1, .17], [1.06, .235], [0, .235]], h), '#FFCF4D', [0, 0, 0], { ro: .4 }), M(cyl(.19, .06, .02, 20), '#C9362B', [.78, .25, -.12]), M(cyl(.15, .06, .02, 20), '#C9362B', [.45, .25, .1]), M(ball(.07, 10), '#3E7B35', [.68, .26, .24], { s: [1.4, .5, 1] })]), a = PI / 2 - (i + .5) / n * PI * 2; s.r[1] = -a; s.p = [Math.cos(a) * .04, 0, Math.sin(a) * .04]; k.push(s); } return N(k); }
+  function mixed() { const a = pizza(4, 4), b = pizza(4, 2), one = cube('1', '#7344C0', .8), f = sign(.72, 1, 2); [[a, -.72], [b, .72]].forEach(([q, x]) => { q.p = [x, .75, .2]; q.r = [.95, 0, 0]; q.s = [.52, .52, .52]; }); one.p = [-.45, 2.4, 0]; f.p = [.42, 2.42, 0]; return { n: N([a, b, one, f]), tick(t) { b.p[1] = .75 + Math.abs(Math.sin(t * 1.4)) * .16; } }; }
+  function decimal() { const C = [['2', '#2F7FD6', .95, -.88], [',', GOLD, .62, 0], ['7', '#E4533F', .95, .88]].map(([s, c, w, x]) => { const q = cube(s, c, w, c === GOLD ? '#5A3B00' : '#fff'); q.p = [x, w / 2, 0]; q.h = w / 2; return q; }); return { n: N([...C, tag('2,7 < 3', 2.1, .66, [0, 2.3, -.1])]), tick(t) { C.forEach((q, i) => q.p[1] = q.h + Math.max(0, Math.sin(t * 2 - i * .7)) * .22); } }; }
+  const coin = () => N([M(cyl(.46, .15, .04, 32), GOLD, [0, 0, 0], { me: 1, ro: .28 }), M(cyl(.33, .17, .02, 28), '#E9A21C', [0, 0, 0], { me: 1, ro: .4 })]);
+  function coins() { const L = [[-.7, 5], [.7, 3]].flatMap(([x, n]) => Array.from({ length: n }, (_, i) => { const c = coin(); c.p = [x + Math.sin(i * 2.3) * .04, .08 + i * .16, 0]; return c; })), fly = coin(); return { n: N([...L, fly, tag('1,50', 1.25, .56, [-.7, 1.75, -.25]), tag('0,75', 1.25, .56, [.7, 1.75, -.25])]), tick(t) { const u = (t % 3.2) / 3.2, k = sm(u, .15, .6); fly.p = [.7 - 1.4 * k, .56 + .32 * k + Math.sin(k * PI) * .65, .12]; fly.r[2] = k * PI * 2; fly.off = u > .92; } }; }
+  /* сотня клітинок: 3 рядки по 4, тобто 0,3 · 0,4 = 0,12 */
+  function hundred() { const W = 2.1, s = W / 10, at = (c, r) => [-W / 2 + s * (c + .5), .2 + s * (9.5 - r), .07], sq = rbox(s * .86, s * .86, .06, .02, 1), A = [], O = []; for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) (r < 3 && c < 4 ? O : A).push([sq, at(c, r)]); const hot = M(merge('hnO', O), '#FF9A3D', [0, 0, 0], { ro: .35, e: hex('#FF9A3D').map(v => v * .25) }); return { n: N([M(rbox(W + .2, W + .2, .12, .06), INK, [0, W / 2 + .2, 0]), M(merge('hnA', A), '#DCE6F5', [0, 0, 0], { ro: .5 }), hot, tag('0,3 · 0,4', 2.2, .6, [0, 2.75, 0])]), tick(t) { hot.p[2] = .1 + .1 * Math.sin(t * 1.8); } }; }
+  /* сік ділять на три однакові склянки: 0,9 : 3 */
+  function juice() { const J = '#FF9A2E', G = [-.85, 0, .85].map(x => { const j = M(cyl(.27, 1, .03, 24), J, [x, .1, .75], { ro: .2 }); return { j, g: [M(torus(.31, .035, 1, 26), '#E8F4FF', [x, .86, .75], { r: [PI / 2, 0, 0], ro: .15 }), M(cyl(.31, .1, .04, 24), '#E8F4FF', [x, .05, .75], { ro: .15 }), ...[0, 1, 2, 3].map(i => M(rbox(.035, .8, .035, .012, 1), '#E8F4FF', [x + Math.cos(i * PI / 2 + .78) * .3, .46, .75 + Math.sin(i * PI / 2 + .78) * .3], { ro: .15 }))] }; });
+    const jug = N([M(cyl(.62, 1.5, .16, 36), J, [0, .8, 0], { ro: .22 }), M(cyl(.5, .3, .1, 30), '#F7ECD8', [0, 1.65, 0]), M(torus(.36, .08, .5, 22), '#F7ECD8', [.62, .95, 0], { r: [0, 0, -PI / 2] })], [0, .1, -.25]); return { n: N([jug, ...G.flatMap(q => [q.j, ...q.g]), tag('0,9 : 3', 2, .62, [0, 2.6, -.2])]), tick(t) { const u = t % 5; G.forEach((q, i) => { const v = .08 + .58 * sm(u, .4 + i * .8, 1.1 + i * .8) * (1 - sm(u, 4.5, 5)); q.j.s[1] = v; q.j.p[1] = .1 + v / 2; }); } }; }
+  /* гірка між десятками: 27 ближче до 30, тому кулька котиться туди */
+  function hill() { const Y = x => .35 + .85 * Math.exp(-x * x / .32), P = Array.from({ length: 23 }, (_, i) => -1.32 + i * .12), L = P.slice(1).map((x, i) => { const m = rod([P[i], Y(P[i]), 0], [x, Y(x), 0], .09, '#8FD0FF'); return [m.geo, m.p, m.r]; }), b = M(ball(.2, 24), GOLD, [0, 0, 0], { ro: .2 }), a = sign(.62, '20'), c = sign(.62, '30'), top = tag('27', .9, .62, [.28, 2.35, 0]); a.p = [-1.02, .42, .5]; c.p = [1.02, .42, .5];
+    return { n: N([M(merge('hill', L), '#8FD0FF', [0, 0, 0], { ro: .35 }), ...[-.9, -.45, 0, .45, .9].map(x => M(cyl(.04, Y(x), .01, 10), '#7C8796', [x, Y(x) / 2, 0], { me: 1, ro: .35 })), b, a, c, top]), tick(t) { const u = t % 3.6, x = .28 + .74 * Math.pow(cl((u - .8) / 1.1), 2); b.p = [x, Y(x) + .29, 0]; b.r[2] = -x * 5; } }; }
+  /* батарея з 10 поділок: кожна по 10% */
+  function battery() { const L = Array.from({ length: 10 }, (_, i) => M(rbox(1.14, .15, .12, .04), '#38D67A', [0, .34 + i * .19, .36], { ro: .3, e: hex('#38D67A').map(v => v * .5) })), p = tag('70%', 1.4, .66, [0, 2.95, 0]); let w = 0; const o = { n: N([M(rbox(1.5, 2.2, .7, .2, 4), '#3A4560', [0, 1.2, 0], { ro: .35 }), M(rbox(.6, .2, .4, .07), '#AEB9C4', [0, 2.38, 0], { me: 1, ro: .3 }), M(rbox(1.26, 1.96, .06, .06), '#121826', [0, 1.2, .33]), ...L, p]), tick(t) { const k = Math.min(10, 1 + Math.floor((t % 7) / .5)); if (k === w) return; w = k; L.forEach((m, i) => m.off = i >= k); p.set(k * 10 + '%'); } }; o.tick(0); return o; }
+  function gift() { const lid = N([M(rbox(1.72, .34, 1.52, .08), '#F0527F', [0, 0, 0], { ro: .35 }), M(rbox(.3, .36, 1.54, .04), GOLD, [0, .01, 0]), ...[-1, 1].map(s => M(torus(.22, .075, 1, 26), GOLD, [s * .24, .32, 0], { r: [0, 0, s * .5], ro: .3 })), M(ball(.12, 16), GOLD, [0, .24, 0])], [0, 1.42, 0]), p = label(1.35, .6, '#E4533F'); p.set('-20%'); p.p = [.35, .72, .86]; p.r[2] = -.1; return { n: N([M(rbox(1.56, 1.3, 1.36, .08), '#E2407A', [0, .66, 0], { ro: .4 }), M(rbox(.3, 1.31, 1.38, .04), GOLD, [0, .66, 0]), lid, p]), tick(t) { const k = Math.max(0, Math.sin(t * 1.5)); lid.p[1] = 1.42 + k * .3; lid.r[2] = k * .1; } }; }
+  /* однакові тягарці на поділках 2 і 6 зрівноважені на 4 */
+  function balance() { const a = cube('2', '#2F7FD6', .66), c = cube('6', '#E4533F', .66), m = sign(.6, '4'); a.p = [-1, .42, 0]; c.p = [1, .42, 0]; m.p = [0, .52, .3]; const beam = N([M(rbox(2.75, .14, .5, .06), '#F7ECD8', [0, 0, 0]), ...[-1, -.5, 0, .5, 1].map(x => M(rbox(.05, .16, .52, .01, 1), INK, [x, 0, 0], { cast: false })), a, c], [0, 1.25, 0]); return { n: N([M(cone(.55, .12, 1.15, 30), GOLD, [0, .6, 0], { ro: .35 }), beam, m]), tick(t) { beam.r[2] = Math.sin(t * 1.5) * .07; } }; }
+  return { pizza, mixed, decimal, coins, hundred, juice, hill, battery, gift, balance, sign, label, cake, dish, shares, parts, party, duo, kinds, whole, cmp3, bars, rule, ray, auto, asks, pizzaBarrel, halves };
 })());
 </script>
 <script>
-/* Двері тем. Коли тему готово: прибрати soon, додати href і перевірити ids (номери вікон) */
+/* Меню семестру: два зали, 14 тем. Коли тему готово: прибрати soon, додати href і вписати ids (номери вікон) */
 (() => {
-  const K = .8, mini = (acc, label, make, k, at) => () => { const a = PROPS.portal(acc, label), m = make(); m.n.s = [k, k, k]; m.n.p = at; return { n: E3.N([a, m.n]), tick: m.tick }; };
+  const P = PROPS, H = ['Звичайні дроби', 'Десяткові дроби і відсотки'], BACK = 5.7;
+  /* двері з предметом; на неготових висить табличка */
+  const door = (s, make, k, at) => () => { const m = make(), L = [P.portal(s.acc, '§ ' + s.no), m.n]; m.n.s = [k, k, k]; m.n.p = at || [0, .16, 1]; if (s.soon) { const t = P.plate('незабаром', '#1E2636', 2.5, .5); t.p = [0, 3.85, .62]; L.push(t); } return { n: E3.N(L), tick: m.tick }; };
+  const row = (hall, no, name, acc, make, k, x = {}) => { const s = { hall, no: String(no), key: 'm' + no, name, acc, soon: true, ids: ['t1'], still: 1, s: .8, w: 4.6, h: 5.3, lh: 5.2, ...x }; s.prop = door(s, make, k, x.at); return s; };
   const T = [
-    { key: 'm21', no: '21', name: 'Звичайний дріб', href: '21-fractions.html', acc: '#F0527F', ids: ['t1', 't2', 't3', 't4'], prop: mini('#F0527F', '§ 21', PROPS.auto, .42, [0, .2, 1]), p: [-8.3, 0, 2.2], ry: .3, still: 1 },
-    { key: 'm22', no: '22', name: 'Мішані числа', soon: true, acc: '#F58A2C', ids: ['t1'], prop: mini('#F58A2C', '§ 22', PROPS.halves, 1.15, [0, .2, 1]), p: [-4.2, 1.2, .5], ry: .15, still: 1 },
-    { key: 'm23', no: '23', name: 'Задачі на дроби', soon: true, acc: '#35AEEA', ids: ['t1'], prop: mini('#35AEEA', '§ 23', PROPS.parts, .46, [-.1, .2, 1]), p: [0, 2.4, -.4], ry: 0, still: 9 },
-    { key: 'm24', no: '24', name: 'Додавання і віднімання', soon: true, acc: '#8C63D6', ids: ['t1'], prop: mini('#8C63D6', '§ 24', PROPS.rule, .38, [0, .3, 1]), p: [4.2, 1.2, .5], ry: -.15, still: 9 },
-    { key: 'm25', no: '25', name: 'Доповнення до 1', soon: true, acc: '#2FC878', ids: ['t1'], prop: mini('#2FC878', '§ 25', PROPS.pizzaBarrel, .95, [0, .2, 1]), p: [8.3, 0, 2.2], ry: -.3, still: 1 },
+    row(0, 21, 'Звичайний дріб', '#F0527F', P.auto, .42, { full: 'Звичайний дріб. Порівняння дробів', soon: false, href: '21-fractions.html', ids: ['t1', 't2', 't3', 't4'] }),
+    row(0, 22, 'Мішані числа', '#F58A2C', P.halves, 1.15, { full: 'Дроби і ділення. Мішані числа' }),
+    row(0, 23, 'Задачі на дроби', '#35AEEA', P.parts, .46, { at: [-.1, .16, 1], still: 9 }),
+    row(0, 24, 'Додавання і віднімання дробів', '#8C63D6', P.rule, .38, { at: [0, .25, 1], still: 9 }),
+    row(0, 25, 'Доповнення дробу до\u00a01', '#2FC878', P.pizzaBarrel, .95),
+    row(0, 26, 'Додавання і віднімання мішаних чисел', '#E4533F', P.mixed, 1),
+    row(1, 27, 'Десятковий дріб', '#35AEEA', P.decimal, 1, { full: 'Десятковий дріб. Порівняння' }),
+    row(1, 28, 'Додавання і віднімання десяткових дробів', '#2FC878', P.coins, 1),
+    row(1, 29, 'Множення десяткових дробів', '#8C63D6', P.hundred, 1),
+    row(1, 30, 'Ділення десяткових дробів', '#F0527F', P.juice, 1, { still: 3.5 }),
+    row(1, 31, 'Округлення чисел', '#F58A2C', P.hill, 1),
+    row(1, 32, 'Що таке відсоток', '#2FA9A0', P.battery, 1, { still: 3.2 }),
+    row(1, 33, 'Задачі на відсотки', '#4E7BEA', P.gift, 1),
+    row(1, 34, 'Середнє арифметичне', '#D79A1E', P.balance, 1),
   ];
-  T.forEach(s => Object.assign(s, { s: K, w: 4.6, h: 5.3, lh: 5.2 }));
-  /* п'єдестал: середні двері стоять вище, тому підписи не налазять одна на одну */
-  const world = () => T.filter(s => s.p[1]).flatMap(s => { const [x, y, z] = s.p, r = s.ry, c = E3.hex(s.acc); return [E3.M(E3.rbox(4, y, 3.6, .22, 4), '#2E3A5C', [x, y / 2, z + .1], { r: [0, r, 0], ro: .6 }), E3.M(E3.rbox(3.7, .07, .07, .03, 1), s.acc, [x + Math.sin(r) * 1.9, y - .2, z + .1 + Math.cos(r) * 1.8], { r: [0, r, 0], e: c.map(v => v * 1.2), cast: false })]; });
-  window.CFG = { menu: true, key: 'menu-m5', title: 'Лабораторія дробів', sub: 'Математика, 5 клас. Обери двері з темою.', acc: '#8F7BFF', R: 10.9, d: 27, ty: 2.9, pitch: .24, oy: .02, world, st: T };
+  /* перша половина тем залу стоїть на верхньому поверсі, друга - на нижньому */
+  H.forEach((_, h) => { const L = T.filter(s => s.hall === h), n = L.length / 2, st = h ? 6.2 : 7.4; L.forEach((s, i) => { const c = i % n - (n - 1) / 2, up = i < n; s.p = [c * st, up ? BACK : 0, (up ? -2.6 : 3) + Math.abs(c) * .25]; s.ry = -c * .07; }); });
+  const world = () => H.flatMap((_, h) => { const w = h ? 23.6 : 19.4, c = E3.hex('#8F7BFF'); return [E3.M(E3.rbox(w, BACK, 4.6, .3, 4), '#2B3657', [0, BACK / 2, -2.3], { ro: .6 }), ...[BACK - .12, .2].map(y => E3.M(E3.rbox(w - .5, .08, .08, .03, 1), '#8F7BFF', [0, y, .02], { e: c.map(v => v * 1.5), cast: false }))].map(n => Object.assign(n, { hall: h })); });
+  window.CFG = { menu: true, key: 'menu-m5', halls: H, title: 'Лабораторія математики', sub: '5 клас, ІІ семестр. Обери двері з темою.', acc: '#8F7BFF', R: 13.4, d: 27, hc: 13.2, hw: [10.2, 12.2], ty: 5.35, pitch: .17, world, st: T };
 })();
 </script>
 <script>
@@ -748,24 +791,32 @@ Object.assign(PROPS, (() => {
     });
     if (!C.menu) { medal.p = [...C.medalP]; medal.s = [.85, .85, .85]; world.k.push(medal); }
   }
+  /* зали меню: C.halls - назви, у дверей s.hall; видно лише двері поточного залу */
+  const H = C.halls, hk = 'kiberlab-hall:' + C.key; let hall = 0, pin = -1, pinT = 0; if (H) { try { hall = Math.min(H.length - 1, +sessionStorage.getItem(hk) || 0); } catch (e) {} document.body.classList.add('halls'); }
+  const away2 = s => !!H && s.hall !== hall, hbtn = [], grp = [];
+  function setHall(h, quiet) { if (!H || h === hall) return; const d = h > hall ? 1 : -1; hall = h; hov = -1; try { sessionStorage.setItem(hk, h); } catch (e) {} if (E && !quiet && !CALM) { cam.yaw += d * .7; cam.d *= 1.12; } if (!quiet && S[focusI].hall !== h) focusI = S.findIndex(s => s.hall === h); hallUi(); }
+  function hallUi() { hbtn.forEach((b, i) => b.setAttribute('aria-pressed', i === hall)); grp.forEach((g, i) => g.classList.toggle('on', i === hall)); }
   const heroRoot = N([PROPS.platform(9, '#1D2538', C.acc)]);
 
   const sup = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
-  const press = s => e => { e.preventDefault(); if (s.soon) { hov = focusI = s.i; touched = true; return; } if (C.menu) leave(s); else go(s.id); };
+  const press = s => e => { e.preventDefault(); if (H) { focusI = s.i; touched = true; setHall(s.hall); pin = s.i; pinT = performance.now() + 1800; if (E && single()) showDock(); } if (s.soon) { focusI = s.i; if (!H) hov = s.i; touched = true; return; } if (C.menu) leave(s); else go(s.id); };
+  if (C.menu) dock.setAttribute('aria-label', 'Теми');
+  if (H) H.forEach((t, h) => { const g = sup('div', 'k-grp'), b = sup('b', ''); b.textContent = t; g.style.setProperty('--n', Math.ceil(S.filter(s => s.hall === h).length / 2)); g.append(b); dock.append(g); grp.push(g); });
   S.forEach((s, i) => {
-    s.i = i; s.y0 = s.p[1]; const m = s.mk = sup(s.href ? 'a' : 'button', 'k-mark'); if (s.href) m.href = s.href; m.tabIndex = -1; m.innerHTML = `<i>${C.menu ? s.no || s.key : s.no || i + 1}</i><span>${s.name}</span>`; m.onclick = press(s); m.onmouseenter = () => hov = i; m.onmouseleave = () => hov = -1; marks.append(m);
-    const d = s.dk = sup(s.href ? 'a' : 'button', 'k-it'); if (s.href) d.href = s.href; d.onclick = press(s); d.onmouseenter = d.onfocus = () => { hov = i; focusI = i; }; d.onmouseleave = d.onblur = () => hov = -1; dock.append(d);
+    s.i = i; s.y0 = s.p[1]; const m = s.mk = sup(s.href ? 'a' : 'button', 'k-mark'); if (s.href) m.href = s.href; m.tabIndex = -1; if (H && S.filter(x => x.hall === s.hall).length < 7) m.classList.add('wide'); m.innerHTML = `<i>${C.menu ? s.no || s.key : s.no || i + 1}</i><span>${s.name}</span>`; m.onclick = press(s); m.onmouseenter = () => hov = i; m.onmouseleave = () => hov = -1; marks.append(m);
+    const d = s.dk = sup(s.href ? 'a' : 'button', 'k-it'); if (s.href) d.href = s.href; d.onclick = press(s); d.onmouseenter = d.onfocus = () => { hov = i; focusI = i; }; d.onmouseleave = d.onblur = () => hov = -1; (H ? grp[s.hall] : dock).append(d);
   });
   function paint() {
     S.forEach((s, i) => { const g = got(s); s.mk.classList.toggle('done', g);
-      if (s.soon) { s.mk.classList.add('soon'); s.dk.classList.add('soon'); s.dk.innerHTML = `<span class="k-chip">${s.no || s.key}</span><span>${s.name}<small>незабаром</small></span>`; return; }
-      if (C.menu) { const n = Object.keys(fix(load(s.key)).chips).filter(k => s.ids.includes(k)).length; s.dk.innerHTML = `<span class="k-chip ${g ? 'got' : ''}">${g ? '★' : s.no || s.key}</span><span>${s.name}<small>${g ? 'бейдж отримано' : `чипів: ${n} з ${s.ids.length}`}</small></span>`; }
+      if (s.soon) { s.mk.classList.add('soon'); s.dk.classList.add('soon'); s.dk.innerHTML = `<span class="k-chip">${s.no || s.key}</span><span>${s.full || s.name}<small>незабаром</small></span>`; s.dk.title = s.mk.title = 'Незабаром'; return; }
+      if (C.menu) { const n = Object.keys(fix(load(s.key)).chips).filter(k => s.ids.includes(k)).length; s.dk.innerHTML = `<span class="k-chip ${g ? 'got' : ''}">${g ? '★' : s.no || s.key}</span><span>${s.full || s.name}<small>${g ? 'бейдж отримано' : `чипів: ${n} з ${s.ids.length}`}</small></span>`; }
       else s.dk.innerHTML = `<span class="k-chip ${g ? 'got' : ''}">${s.chip}</span><span>${s.name}</span>`; });
     if (badgeBtn) badgeBtn.hidden = !all(); if (resetBtn) resetBtn.hidden = !Object.keys(mem.chips).length;
   }
 
   /* ---------- верхні кнопки ---------- */
   const side = sup('div', 'k-side'); top.append(side); let badgeBtn, resetBtn; const addTop = (txt, fn, first) => { const b = sup('button', 'k-btn'); b.textContent = txt; b.onclick = fn; side.append(b); return b; };
+  if (H) H.forEach((t, h) => { const b = addTop(t, () => { touched = true; setHall(h); if (E && single()) showDock(); }); b.classList.add('k-hall'); hbtn.push(b); });
   if (!C.menu) {
     const back = sup('a', 'k-btn'); back.href = 'index.html'; back.textContent = 'Усі уроки'; back.onclick = e => { e.preventDefault(); away('index.html'); }; top.prepend(back);
     if ($id('t0')) addTop('Мета уроку', () => go('t0'));
@@ -774,6 +825,7 @@ Object.assign(PROPS, (() => {
   }
   function away(url) { veil.classList.add('on'); setTimeout(() => location.href = url, CALM ? 0 : 420); }
   function leave(s) { if (E) { fly = s; focusI = s.i; } setTimeout(() => away(s.href), E && !CALM ? 480 : 0); }
+  hallUi();
   addEventListener('pageshow', () => { fly = null; veil.classList.remove('on'); mem = fix(load(C.key)); paint(); });
 
   /* ---------- камера ---------- */
@@ -784,7 +836,9 @@ Object.assign(PROPS, (() => {
   function goal() {
     if (fly) return { ...frameOn(fly, .72), yaw: (fly.ry || 0) };
     if (single()) { const g = frameOn(S[focusI], 1.12); g.yaw += mx * .3; return g; }
-    const a = E.aspect; return { t: [0, C.ty || 1.2, C.tz || 0], d: Math.max((C.R + .7) / (.266 * a), C.d || 25), yaw: mx * .22, pitch: (C.pitch || .46) - my * .07, ox: 0, oy: C.oy || 0 };
+    const a = E.aspect;
+    if (H) { const up = top.offsetHeight + 4, dn = innerHeight - dock.offsetTop + 6, av = Math.max(.3, 1 - (up + dn) / innerHeight); return { t: [0, C.ty, C.tz || 0], d: Math.max(C.hc / (.532 * av), (C.hw[hall] * 2) / (.532 * a)), yaw: mx * .16, pitch: C.pitch - my * .05, ox: 0, oy: (dn - up) / innerHeight }; }
+    return { t: [0, C.ty || 1.2, C.tz || 0], d: Math.max((C.R + .7) / (.266 * a), C.d || 25), yaw: mx * .22, pitch: (C.pitch || .46) - my * .07, ox: 0, oy: C.oy || 0 };
   }
   function ease(c, g, k) { ['d', 'yaw', 'pitch', 'ox', 'oy'].forEach(n => c[n] += (g[n] - c[n]) * k); c.t = c.t.map((v, i) => v + (g.t[i] - v) * k); }
   if (E) {
@@ -795,7 +849,7 @@ Object.assign(PROPS, (() => {
     cv.addEventListener('webglcontextlost', () => { document.body.classList.add('no3d'); });
   }
   const showDock = () => { const d = S[focusI].dk; dock.scrollTo({ left: d.offsetLeft - dock.clientWidth / 2 + d.clientWidth / 2, behavior: 'smooth' }); };
-  function pick(x, y) { let b = -1, bd = 1e9; const px = innerHeight * 1.88; S.forEach((s, i) => { const p = E.project([s.p[0], s.y0 + s.h * s.sc * .5, s.p[2]]); if (!p) return; const r = Math.max(s.w * .42, s.h * .6) * s.sc * px / p[2], d = Math.hypot(p[0] - x, p[1] - y); if (d < r && d / r < bd) { bd = d / r; b = i; } }); return b; }
+  function pick(x, y) { let b = -1, bd = 1e9; const px = innerHeight * 1.88; S.forEach((s, i) => { if (away2(s)) return; const p = E.project([s.p[0], s.y0 + s.h * s.sc * .5, s.p[2]]); if (!p) return; const r = Math.max(s.w * .42, s.h * .6) * s.sc * px / p[2], d = Math.hypot(p[0] - x, p[1] - y); if (d < r && d / r < bd) { bd = d / r; b = i; } }); return b; }
 
   /* ---------- кадр ---------- */
   let slow = 0, cnt = 0, prev = 0, capT = '';
@@ -805,12 +859,13 @@ Object.assign(PROPS, (() => {
     if (open) { hero3(now); return; }
     E.size(); const g = goal(), dt = Math.min(.05, (now - last) / 1000 || .016); last = now; if (cg.d === undefined) { Object.assign(cam, g); if (!CALM && !fly) { cam.d *= 1.5; cam.pitch += .25; cam.yaw = -.7; } cg = g; } ease(cam, g, CALM ? 1 : 1 - Math.exp(-dt * (fly ? 5 : 2.6)));
     if (single() && !touched && !fly && !CALM && now - t0 > 4600) { t0 = now; focusI = (focusI + 1) % S.length; showDock(); }
-    S.forEach((s, i) => { s.o.tick && s.o.tick(stT(s, now, 0)); const on = hov === i || fly === s; if (s.explode) { s.o.ex = on ? 1 : 0; } s.up = (s.up || 0) + ((on ? 1 : 0) - (s.up || 0)) * .14; s.node.hl = s.up * .8; s.node.off = single() && i !== focusI; s.node.p[1] = s.y0 + s.up * .22;
+    if (H) { if (single()) setHall(S[focusI].hall, true); world.k.forEach(n => { if (n.hall !== undefined) n.off = n.hall !== hall; }); if (now > pinT) pin = -1; }
+    S.forEach((s, i) => { const out = single() ? i !== focusI : away2(s); if (!out && s.o.tick) s.o.tick(stT(s, now, 0)); const on = hov === i || fly === s || pin === i; if (s.explode) { s.o.ex = on ? 1 : 0; } s.up = (s.up || 0) + ((on ? 1 : 0) - (s.up || 0)) * .14; s.node.hl = s.up * .8; s.node.off = out; s.node.p[1] = s.y0 + s.up * .22;
       if (s.medal) { s.medal.off = !got2[i] || !!s.node.off; s.medal.r[1] = s.ry + (CALM ? 0 : Math.sin(now / 900) * .45); s.medal.p[1] = s.medal.home + s.up * .22; } if (s.chip3) { s.chip3.off = !got(s); s.dy *= .9; s.chip3.p[1] = .2 + s.dy; s.chip3.r[0] = s.dy * .9; } });
     if (!C.menu) { medal.off = !all(); medal.r[1] = CALM ? .3 : now / 1100; medal.p[1] = C.medalP[1] + (CALM ? 0 : Math.sin(now / 700) * .12); }
     dust.forEach(d => { const a = d.sd * 2.4 + (CALM ? 0 : now / 14000), r = 3 + (d.sd * 1.7) % (C.R - 1); d.p = [Math.cos(a) * r, 1 + (d.sd * .83) % 6 + (CALM ? 0 : Math.sin(now / 1700 + d.sd) * .3), Math.sin(a) * r]; });
     E.render(world);
-    S.forEach((s, i) => { const lo = s.low && !single(), p = E.project(lo ? [s.p[0] + (s.lx || 0), 0, s.p[2] + s.low] : [s.p[0] + (s.lx || 0), s.y0 + (s.lh || s.h) * s.sc + .45 + s.up * .22, s.p[2]]), m = s.mk, w = m._w || (m._w = m.offsetWidth); if (!p) return; const x = Math.max(8, Math.min(innerWidth - w - 8, p[0] - w / 2)); m.style.transform = `translate(${x.toFixed(1)}px,${(p[1] - (lo ? 0 : 46)).toFixed(1)}px)`; m.classList.toggle('hot', hov === i); m.classList.toggle('low', !!lo); m.style.visibility = fly || (single() && i !== focusI) ? 'hidden' : 'visible'; s.dk.classList.toggle('cur', single() ? i === focusI : hov === i); });
+    S.forEach((s, i) => { const lo = s.low && !single(), p = E.project(lo ? [s.p[0] + (s.lx || 0), 0, s.p[2] + s.low] : [s.p[0] + (s.lx || 0), s.y0 + (s.lh || s.h) * s.sc + .45 + s.up * .22, s.p[2]]), m = s.mk, w = m._w || (m._h = m.offsetHeight, m._w = m.offsetWidth); if (!p) return; const x = Math.max(8, Math.min(innerWidth - w - 8, p[0] - w / 2)); m.style.transform = `translate(${x.toFixed(1)}px,${(p[1] - (lo ? 0 : H ? m._h + 9 : 46)).toFixed(1)}px)`; m.classList.toggle('hot', hov === i || pin === i); m.classList.toggle('low', !!lo); m.style.visibility = fly || (single() ? i !== focusI : away2(s)) ? 'hidden' : 'visible'; s.dk.classList.toggle('cur', single() ? i === focusI : hov === i || pin === i); });
     stage.classList.toggle('hot', hov >= 0);
   }
   let got2 = []; const upd = () => got2 = S.map(got);
