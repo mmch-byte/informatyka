@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лабораторія математики. 5 клас, ІІ семестр</title>
+<title>Лабораторія математики. 5 клас, І семестр</title>
 <style>
 </style>
 <style>
@@ -611,7 +611,7 @@ const PROPS = (() => {
 })();
 </script>
 <script>
-/* ===== моделі курсу «Математика, 5 клас»: дроби ===== */
+/* ===== моделі курсу «Математика, 5 клас» ===== */
 Object.assign(PROPS, (() => {
   const { PI, M, N, rbox, cyl, cone, ball, torus, rod, tex, word, decal, merge, memo, hex, FONT } = E3, { cube, plate, sm, back } = PROPS;
   const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), S3 = k => { k = Math.max(.001, k); return [k, k, k]; }, ORANGE = '#FFB03A', BLUE = '#6FC3FF';
@@ -732,36 +732,53 @@ Object.assign(PROPS, (() => {
   function gift() { const lid = N([M(rbox(1.72, .34, 1.52, .08), '#F0527F', [0, 0, 0], { ro: .35 }), M(rbox(.3, .36, 1.54, .04), GOLD, [0, .01, 0]), ...[-1, 1].map(s => M(torus(.22, .075, 1, 26), GOLD, [s * .24, .32, 0], { r: [0, 0, s * .5], ro: .3 })), M(ball(.12, 16), GOLD, [0, .24, 0])], [0, 1.42, 0]), p = label(1.35, .6, '#E4533F'); p.set('-20%'); p.p = [.35, .72, .86]; p.r[2] = -.1; return { n: N([M(rbox(1.56, 1.3, 1.36, .08), '#E2407A', [0, .66, 0], { ro: .4 }), M(rbox(.3, 1.31, 1.38, .04), GOLD, [0, .66, 0]), lid, p]), tick(t) { const k = Math.max(0, Math.sin(t * 1.5)); lid.p[1] = 1.42 + k * .3; lid.r[2] = k * .1; } }; }
   /* однакові тягарці на поділках 2 і 6 зрівноважені на 4 */
   function balance() { const a = cube('2', '#2F7FD6', .66), c = cube('6', '#E4533F', .66), m = sign(.6, '4'); a.p = [-1, .42, 0]; c.p = [1, .42, 0]; m.p = [0, .52, .3]; const beam = N([M(rbox(2.75, .14, .5, .06), '#F7ECD8', [0, 0, 0]), ...[-1, -.5, 0, .5, 1].map(x => M(rbox(.05, .16, .52, .01, 1), INK, [x, 0, 0], { cast: false })), a, c], [0, 1.25, 0]); return { n: N([M(cone(.55, .12, 1.15, 30), GOLD, [0, .6, 0], { ro: .35 }), beam, m]), tick(t) { beam.r[2] = Math.sin(t * 1.5) * .07; } }; }
-  return { pizza, mixed, decimal, coins, hundred, juice, hill, battery, gift, balance, sign, label, cake, dish, shares, parts, party, duo, kinds, whole, cmp3, bars, rule, ray, auto, asks, pizzaBarrel, halves };
+  /* ---------- предмети для дверей § 11-20 ---------- */
+  /* 3 ряди по 4 яблука: ряди підстрибують по черзі */
+  function rows34() { const R = [0, 1, 2].map(r => N([M(rbox(2.5, .12, .62, .05), '#B9793B', [0, 0, 0], { ro: .6 }), ...[0, 1, 2, 3].flatMap(c => [M(ball(.23, 20), '#E4533F', [-.9 + c * .6, .28, 0], { ro: .25 }), M(cyl(.025, .16, .01, 8), '#4A2A17', [-.9 + c * .6, .56, 0], { cast: false })])], [0, .1 + r * .72, .35 - r * .32])); return { n: N([...R, ...[-1.2, 1.2].map(x => M(rbox(.1, 2, .1, .03), '#8A5A2B', [x, 1, -.45])), tag('3 · 4 = 12', 2.3, .6, [0, 2.85, -.3])]), tick(t) { R.forEach((q, r) => q.p[1] = .1 + r * .72 + Math.max(0, Math.sin(t * 2 - r * 1.1)) * .1); } }; }
+  /* 3 · (2 + 4): прямокутник розсувається на дві частини й сходиться */
+  function split() { const s = .36, G = [[0, 2, '#FFB03A'], [2, 4, '#6FC3FF']].map(([a, n, c]) => N([M(merge('sp' + n, Array.from({ length: n * 3 }, (_, i) => [rbox(s * .92, s * .92, s * .92, .05), [(a + i % n - 2.5) * s, .22 + Math.floor(i / n) * s, 0]])), c, [0, 0, 0], { ro: .35 })])); return { n: N([...G, tag('3 · (2 + 4)', 2.4, .6, [0, 2.1, -.1])]), tick(t) { const d = (1 - Math.cos(t * 1.4)) / 2 * .2; G[0].p[0] = -d; G[1].p[0] = d; } }; }
+  /* 12 цукерок по черзі лягають на 3 тарілки */
+  function deal() { const C = ['#F0527F', '#FFC53D', '#38B872', '#6FC3FF'], X = [-.95, 0, .95], K = Array.from({ length: 12 }, (_, i) => { const a = Math.floor(i / 3) * PI / 2 + .78, m = M(ball(.16, 18), C[Math.floor(i / 3)], [0, 0, 0], { ro: .2 }); m.e0 = [X[i % 3] + Math.cos(a) * .2, .28, .3 + Math.sin(a) * .2]; return m; }); return { n: N([...X.map(x => M(cyl(.46, .1, .04, 32), '#F4F1EA', [x, .07, .3], { ro: .25 })), ...K, tag('12 : 3 = 4', 2.3, .6, [0, 2.4, -.2])]), tick(t) { const u = t % 7; K.forEach((m, i) => { const k = sm(u, .2 + i * .3, .65 + i * .3); m.off = k < .02 || u > 6.8; m.p = [m.e0[0], m.e0[1] + (1 - k) * 1.5, m.e0[2]]; }); } }; }
+  /* 7 : 3 - дві повні коробки й один м'ячик лишився */
+  function remain() { const bx = x => N([M(rbox(1.1, .1, .62, .04), '#8C63D6', [0, .07, 0]), ...[-1, 1].map(s => M(rbox(1.1, .42, .07, .03), '#8C63D6', [0, .24, s * .29])), ...[-1, 1].map(s => M(rbox(.07, .42, .62, .03), '#8C63D6', [s * .53, .24, 0])), ...[-1, 0, 1].map(i => M(ball(.18, 18), '#6FC3FF', [i * .33, .42, 0], { ro: .2 }))], x), one = M(ball(.24, 24), GOLD, [0, .3, 1], { ro: .2, e: hex(GOLD).map(v => v * .3) }); return { n: N([bx([-.65, 0, .1]), bx([.65, 0, .1]), one, tag('7 : 3', 1.6, .66, [0, 2.35, -.2]), tag('остача 1', 1.9, .5, [0, 1.7, -.2])]), tick(t) { one.p[1] = .28 + Math.abs(Math.sin(t * 2.2)) * .5; } }; }
+  /* 2 + 3 · 4: спершу множення, потім додавання */
+  function order() { const L = [['2', '#2F7FD6'], ['+', '#7344C0'], ['3', '#2F7FD6'], ['·', '#E4533F'], ['4', '#2F7FD6']].map(([s, c], i) => { const q = cube(s, c, .54); q.p = [(i - 2) * .58, .3, .2]; return q; }), a = cube('1', GOLD, .5, '#5A3B00'), b = cube('2', GOLD, .5, '#5A3B00'); a.x = .58; b.x = -.58; return { n: N([...L, a, b, M(rbox(3, .06, .8, .02), INK, [0, .02, .2])]), tick(t) { const u = t % 5, k = sm(u, .4, .8) - sm(u, 2, 2.4), m = sm(u, 2.4, 2.8) - sm(u, 4.2, 4.6); L.forEach((q, i) => { q.p[1] = .32 + (i > 1 ? k * .38 : 0) + (i < 2 || i > 1 ? m * .2 : 0); }); [[a, sm(u, .5, .9)], [b, sm(u, 2.5, 2.9)]].forEach(([q, v]) => { v *= 1 - sm(u, 4.6, 4.95); q.off = v < .02; q.s = S3(back(v)); q.p = [q.x, 1.75, .2]; }); } }; }
+  /* терези в рівновазі: x + 2 = 5 */
+  function scales() { const pan = (x, L) => N([M(cyl(.62, .1, .04, 32), GOLD, [0, 0, 0], { me: 1, ro: .3 }), ...[-1, 1].map(s => rod([s * .52, .04, 0], [0, 1.05, 0], .022, '#C7D3E8')), ...L], [x, 0, .1]), at = (q, x) => { q.p = [x, .3, 0]; return q; }, a = pan(-.95, [at(cube('x', '#7344C0', .48), -.27), at(cube('2', '#2F7FD6', .48), .27)]), b = pan(.95, [at(cube('5', '#E4533F', .52), 0)]), beam = M(rbox(2.2, .12, .16, .05), '#F7ECD8', [0, 1.95, 0]); return { n: N([M(cyl(.62, .16, .06, 32), '#7C8796', [0, .08, -.1], { me: 1, ro: .35 }), M(cyl(.08, 1.95, .02, 16), '#7C8796', [0, 1, -.1], { me: 1, ro: .35 }), M(ball(.14, 18), GOLD, [0, 2.02, .05], { me: 1, ro: .3 }), beam, a, b, tag('x + 2 = 5', 2.1, .6, [0, 2.7, -.1])]), tick(t) { const r = Math.sin(t * 1.4) * .07; beam.r[2] = r; a.p[1] = .86 - Math.sin(r) * .95; b.p[1] = .86 + Math.sin(r) * .95; } }; }
+  /* машина їде з А в Б */
+  function road() { const W = [], car = N([M(rbox(.95, .3, .5, .1), '#E4533F', [0, .32, 0], { ro: .25 }), M(rbox(.52, .28, .44, .1), '#BFE4FF', [-.04, .58, 0], { ro: .15 }), ...[-.28, .28].flatMap(x => [-.24, .24].map(z => { const w = M(cyl(.14, .1, .03, 20), '#1A2130', [x, .16, z], { r: [PI / 2, 0, 0] }); W.push(w); return w; }))]), f = (s, x) => N([rod([0, 0, 0], [0, 1.05, 0], .035, '#F7ECD8'), Object.assign(cube(s, '#2F7FD6', .5), { p: [0, 1.2, 0] })], [x, .1, -.45]); return { n: N([M(rbox(2.8, .1, .95, .04), '#3A4560', [0, .05, .35], { ro: .7 }), M(merge('rdm', [-1.1, -.55, 0, .55, 1.1].map(x => [rbox(.3, .02, .07, .008, 1), [x, .11, .35]])), '#FFFFFF', [0, 0, 0], { cast: false }), f('А', -1.12), f('Б', 1.12), car, tag('s = v · t', 2, .62, [0, 2.4, -.2])]), tick(t) { const u = t % 4.4, k = sm(u, .3, 3.4); car.p = [-.85 + 1.7 * k, .1, .35]; car.off = u > 4.2; } }; }
+  /* квадрат 3 × 3 і куб 3 × 3 × 3 */
+  function powers() { const s = .3, sq = M(merge('pwq', Array.from({ length: 9 }, (_, i) => [rbox(s * .9, s * .9, .1, .03), [(i % 3 - 1) * s, .2 + Math.floor(i / 3) * s, 0]])), '#FFB03A', [-.75, 0, .3], { ro: .35 }), cb = N([M(merge('pwc', Array.from({ length: 27 }, (_, i) => [rbox(s * .92, s * .92, s * .92, .04), [(i % 3 - 1) * s, (Math.floor(i / 3) % 3 - 1) * s, (Math.floor(i / 9) - 1) * s]])), '#6FC3FF', [0, 0, 0], { ro: .35 })], [.68, .62, .2]); return { n: N([sq, cb, tag('3²', 1, .7, [-.75, 1.75, 0]), tag('3³', 1, .7, [.68, 1.75, 0])]), tick(t) { cb.r[1] = t * .7; } }; }
+  /* прямокутник 5 × 3 заповнюють квадратні одиниці */
+  function area() { const s = .46, L = Array.from({ length: 15 }, (_, i) => M(rbox(s * .92, s * .92, .1, .04), '#38D67A', [(i % 5 - 2) * s, .4 + Math.floor(i / 5) * s, .1], { ro: .35 })); return { n: N([M(rbox(5 * s + .16, 3 * s + .16, .1, .04), INK, [0, .4 + s, 0]), ...L, tag('S = a · b', 2.1, .62, [0, 2.3, 0])]), tick(t) { const u = t % 6; L.forEach((m, i) => { const k = sm(u, .1 + i * .2, .35 + i * .2) * (1 - sm(u, 5.6, 5.95)); m.off = k < .02; m.s = S3(back(k)); }); } }; }
+  /* паралелепіпед 4 × 3 × 3 складають шар за шаром */
+  function volume() { const s = .44, C = ['#2F7FD6', '#4CA3F0', '#8FD0FF'], L = C.map((c, y) => M(merge('vol', Array.from({ length: 12 }, (_, i) => [rbox(s * .93, s * .93, s * .93, .05), [(i % 4 - 1.5) * s, 0, (Math.floor(i / 4) - 1) * s]])), c, [0, .28 + y * s, 0], { ro: .35 })), g = N(L, [0, 0, .1]); g.r[1] = -.45; return { n: N([g, tag('V = a · b · c', 2.6, .6, [0, 2.5, -.3])]), tick(t) { const u = t % 5.5; L.forEach((m, y) => { const k = sm(u, .1 + y * .8, .7 + y * .8); m.off = k < .02 || u > 5.3; m.p[1] = .28 + y * s + (1 - k) * .9; }); } }; }
+  return { rows34, split, deal, remain, order, scales, road, powers, area, volume, pizza, mixed, decimal, coins, hundred, juice, hill, battery, gift, balance, sign, label, cake, dish, shares, parts, party, duo, kinds, whole, cmp3, bars, rule, ray, auto, asks, pizzaBarrel, halves };
 })());
 </script>
 <script>
-/* Меню семестру: два зали, 14 тем. Коли тему готово: прибрати soon, додати href і вписати ids (номери вікон) */
+/* Меню семестру: два зали, § 11-20 (друга половина І семестру). Меню ІІ семестру - у menu-sem2.js. Коли тему готово: прибрати soon, додати href і вписати ids (номери вікон) */
 (() => {
-  const P = PROPS, H = ['Звичайні дроби', 'Десяткові дроби і відсотки'], BACK = 5.7;
+  const P = PROPS, H = ['Множення і ділення', "Рівняння, площі, об'єми"], BACK = 4.9;
   /* двері з предметом; на неготових висить табличка */
   const door = (s, make, k, at) => () => { const m = make(), L = [P.portal(s.acc, '§ ' + s.no), m.n]; m.n.s = [k, k, k]; m.n.p = at || [0, .16, 1]; if (s.soon) { const t = P.plate('незабаром', '#1E2636', 2.5, .5); t.p = [0, 3.85, .62]; L.push(t); } return { n: E3.N(L), tick: m.tick }; };
   const row = (hall, no, name, acc, make, k, x = {}) => { const s = { hall, no: String(no), key: 'm' + no, name, acc, soon: true, ids: ['t1'], still: 1, s: .8, w: 4.6, h: 5.3, lh: 5.2, ...x }; s.prop = door(s, make, k, x.at); return s; };
   const T = [
-    row(0, 21, 'Звичайний дріб', '#F0527F', P.auto, .42, { full: 'Звичайний дріб. Порівняння дробів', soon: false, href: '21-fractions.html', ids: ['t1', 't2', 't3', 't4'] }),
-    row(0, 22, 'Мішані числа', '#F58A2C', P.halves, 1.15, { full: 'Дроби і ділення. Мішані числа' }),
-    row(0, 23, 'Задачі на дроби', '#35AEEA', P.parts, .46, { at: [-.1, .16, 1], still: 9 }),
-    row(0, 24, 'Додавання і віднімання дробів', '#8C63D6', P.rule, .38, { at: [0, .25, 1], still: 9 }),
-    row(0, 25, 'Доповнення дробу до\u00a01', '#2FC878', P.pizzaBarrel, .95),
-    row(0, 26, 'Додавання і віднімання мішаних чисел', '#E4533F', P.mixed, 1),
-    row(1, 27, 'Десятковий дріб', '#35AEEA', P.decimal, 1, { full: 'Десятковий дріб. Порівняння' }),
-    row(1, 28, 'Додавання і віднімання десяткових дробів', '#2FC878', P.coins, 1),
-    row(1, 29, 'Множення десяткових дробів', '#8C63D6', P.hundred, 1),
-    row(1, 30, 'Ділення десяткових дробів', '#F0527F', P.juice, 1, { still: 3.5 }),
-    row(1, 31, 'Округлення чисел', '#F58A2C', P.hill, 1),
-    row(1, 32, 'Що таке відсоток', '#2FA9A0', P.battery, 1, { still: 3.2 }),
-    row(1, 33, 'Задачі на відсотки', '#4E7BEA', P.gift, 1),
-    row(1, 34, 'Середнє арифметичне', '#D79A1E', P.balance, 1),
+    row(0, 11, 'Множення', '#F0527F', P.rows34, 1, { full: 'Множення натуральних чисел' }),
+    row(0, 12, 'Розподільний закон', '#F58A2C', P.split, 1.1),
+    row(0, 13, 'Ділення', '#35AEEA', P.deal, 1.1, { full: 'Ділення натуральних чисел', still: 4.5 }),
+    row(0, 14, 'Ділення з остачею', '#2FC878', P.remain, 1.1),
+    row(0, 15, 'Порядок дій', '#8C63D6', P.order, 1, { full: 'Порядок виконання дій у виразах', still: 3.5 }),
+    row(1, 16, 'Рівняння', '#2FA9A0', P.scales, 1),
+    row(1, 17, 'Типи задач', '#F58A2C', P.road, 1.05, { full: "Типи задач та способи їх розв'язування", still: 2 }),
+    row(1, 18, 'Квадрат і куб числа', '#8C63D6', P.powers, 1.1),
+    row(1, 19, 'Площа', '#E4533F', P.area, 1.1, { full: 'Площа прямокутника і квадрата', still: 4 }),
+    row(1, 20, 'Паралелепіпед і куб', '#D79A1E', P.volume, 1.1, { full: "Прямокутний паралелепіпед і куб. Об'єми", still: 3.5 }),
   ];
-  /* перша половина тем залу стоїть на верхньому поверсі, друга - на нижньому */
-  H.forEach((_, h) => { const L = T.filter(s => s.hall === h), n = L.length / 2, st = h ? 6.2 : 7.4; L.forEach((s, i) => { const c = i % n - (n - 1) / 2, up = i < n; s.p = [c * st, up ? BACK : 0, (up ? -2.6 : 3) + Math.abs(c) * .25]; s.ry = -c * .07; }); });
-  const world = () => H.flatMap((_, h) => { const w = h ? 23.6 : 19.4, c = E3.hex('#8F7BFF'); return [E3.M(E3.rbox(w, BACK, 4.6, .3, 4), '#2B3657', [0, BACK / 2, -2.3], { ro: .6 }), ...[BACK - .12, .2].map(y => E3.M(E3.rbox(w - .5, .08, .08, .03, 1), '#8F7BFF', [0, y, .02], { e: c.map(v => v * 1.5), cast: false }))].map(n => Object.assign(n, { hall: h })); });
-  window.CFG = { menu: true, key: 'menu-m5', halls: H, title: 'Лабораторія математики', sub: '5 клас, ІІ семестр. Обери двері з темою.', acc: '#8F7BFF', R: 13.4, d: 27, hc: 13.2, hw: [10.2, 12.2], ty: 5.35, pitch: .17, world, st: T };
+  /* зверху більша половина тем залу, знизу решта: нижні двері стоять у проміжках між верхніми */
+  H.forEach((_, h) => { const L = T.filter(s => s.hall === h), n = Math.ceil(L.length / 2), st = 7.2; L.forEach((s, i) => { const up = i < n, c = up ? i - (n - 1) / 2 : i - n - (L.length - n - 1) / 2; s.p = [c * st, up ? BACK : 0, (up ? -2.6 : 3) + Math.abs(c) * .25]; s.ry = -c * .07; }); });
+  const world = () => H.flatMap((_, h) => { const w = 19, c = E3.hex('#8F7BFF'); return [E3.M(E3.rbox(w, BACK, 4.6, .3, 4), '#2B3657', [0, BACK / 2, -2.3], { ro: .6 }), ...[BACK - .12, .2].map(y => E3.M(E3.rbox(w - .5, .08, .08, .03, 1), '#8F7BFF', [0, y, .02], { e: c.map(v => v * 1.5), cast: false }))].map(n => Object.assign(n, { hall: h })); });
+  window.CFG = { menu: true, key: 'menu-m5', halls: H, title: 'Лабораторія математики', sub: '5 клас, І семестр. Обери двері з темою.', acc: '#8F7BFF', R: 13.4, d: 27, hc: 11.7, hw: [9.9, 9.9], ty: 4.6, pitch: .17, world, st: T };
 })();
 </script>
 <script>
