@@ -1305,7 +1305,7 @@ Object.assign(PROPS, (() => {
     $id('k-title').focus({ preventScroll: true });
   }
   function close(silent) {
-    if (!open) return; const id = open.id; open = null; cur = null; if (window.ENTER) window.ENTER(null); win.classList.remove('on'); shade.classList.remove('on'); [stage, top, dock].forEach(x => x.inert = false); if (E) stage.prepend(cv); if (!C.menu) medal.p = [...C.medalP]; fly = null; t0 = performance.now(); touched = true; if (!silent) history.replaceState(null, '', location.pathname + location.search);
+    if (!open) return; const id = open.id; open = null; cur = null; if (window.ENTER) window.ENTER(null); win.classList.remove('on'); shade.classList.remove('on'); [stage, top, dock].forEach(x => x.inert = false); if (E) $id('k-bg').after(cv); if (!C.menu) medal.p = [...C.medalP]; fly = null; t0 = performance.now(); touched = true; if (!silent) history.replaceState(null, '', location.pathname + location.search);
     const s = S.find(x => x.id === id); if (s) { focusI = s.i; s.dk.focus({ preventScroll: true }); } hov = -1; S.forEach(x => x.mk._w = 0); paint();
   }
   const valid = id => S.some(s => s.id === id) || (id === 't0' && $id('t0')) || (id === 'badge' && all());
